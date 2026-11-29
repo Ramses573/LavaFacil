@@ -182,7 +182,7 @@ mutation Operacion04CRUDPorTabla049Promociones5Eliminar($idPromocionDemo: Int!) 
 query Operacion04CRUDPorTabla0410Inventario1Consultar { inventario { idInventario nombreProducto descripcion cantidad unidadMedida cantidadMinima fechaActualizacion activo } }
 
 # 04 - CRUD por tabla / 04.10 - Inventario / 2. Insertar
-mutation Operacion04CRUDPorTabla0410Inventario2Insertar { insertarInventario(nombreProducto: "Producto Postman Demo", descripcion: "Registro temporal", cantidad: 20, unidadMedida: "Unidad", cantidadMinima: 5) { exito mensaje } }
+mutation Operacion04CRUDPorTabla0410Inventario2Insertar { insertarInventario(nombreProducto: "ProductoPrueba", descripcion: "Registro Prueba", cantidad: 50, unidadMedida: "Unidad", cantidadMinima: 5) { exito mensaje } }
 
 # 04 - CRUD por tabla / 04.10 - Inventario / 3. Consultar y guardar ID insertado
 query Operacion04CRUDPorTabla0410Inventario3ConsultarYGuardarIDInsertado { inventario { idInventario nombreProducto descripcion cantidad unidadMedida cantidadMinima fechaActualizacion activo } }

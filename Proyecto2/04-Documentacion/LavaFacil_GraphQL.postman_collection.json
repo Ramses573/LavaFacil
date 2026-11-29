@@ -1903,7 +1903,7 @@
                 "body": {
                   "mode": "graphql",
                   "graphql": {
-                    "query": "mutation { insertarPago(idPedido: 2003, monto: 1500, metodoPago: \"Efectivo\", estadoPago: \"Pendiente\", referencia: \"POSTMAN-PAGO-DEMO\") { exito mensaje } }",
+                    "query": "mutation { insertarPago(idPedido: 2053, monto: 18000, metodoPago: \"Sinpe\", estadoPago: \"Pendiente\", referencia: \"POSTMAN-PAGO-DEMO\") { exito mensaje } }",
                     "variables": ""
                   }
                 },
