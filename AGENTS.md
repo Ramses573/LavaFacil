@@ -6,7 +6,8 @@
 - `dotnet run --project LavaFacil.Web` – start the web API (exposes REST + GraphQL).
 - `dotnet ef database update` – apply EF Core migrations.
 - `dotnet test` – run unit/integration tests (if present).
-- `git commit` + `git push` – after every finished change, always commit **and** push to `origin/main` (user preference).
+- `git commit` + `git push` – after every finished change, always commit **and** push to `origin/Ramses` (working branch).
+- `.\sync-branches.ps1` – script to promote: `Ramses → dev → main` (see below).
 
 ## Style & Architecture
 - Follow **Clean Architecture**: Controllers → Services → Repositories.
@@ -28,6 +29,15 @@
 4. **Run** – `dotnet run --project LavaFacil.Web`.
 5. **Verify** – open `http://localhost:5000` and test endpoints.
 6. **Test** – `dotnet test` (optional).
+
+## Git Branching Workflow
+- **Ramses** (working) → `git commit` + `git push origin Ramses`
+- **Promote**: `.\sync-branches.ps1 [Ramses|dev|main|all]`
+  - `Ramses` – solo push a tu rama
+  - `dev` – Ramses → dev
+  - `main` – dev → main
+  - `all` – Ramses → dev → main (completo)
+- `.\sync-branches.ps1 all -NoPush` – dry-run local
 
 ## Security Checklist (run before committing)
 - [ ] No secrets in source (`.env`, `secrets.json` are .gitignore).
