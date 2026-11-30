@@ -6,6 +6,7 @@
 - `dotnet run --project LavaFacil.Web` – start the web API (exposes REST + GraphQL).
 - `dotnet ef database update` – apply EF Core migrations.
 - `dotnet test` – run unit/integration tests (if present).
+- `git commit` + `git push` – after every finished change, always commit **and** push to `origin/main` (user preference).
 
 ## Style & Architecture
 - Follow **Clean Architecture**: Controllers → Services → Repositories.
