@@ -186,6 +186,7 @@ authenticated.MapPost("/clients", async (ClientInput input, HttpContext ctx, Dat
 FeatureRoutes.Map(authenticated);
 MantenimientoRoutes.Map(authenticated, app);
 CorreoRoutes.Map(app, authenticated);
+ReporteRoutes.Map(authenticated);
 app.Run();
 
 static void ValidateContact(string name, string lastName, string phone, string email) {
