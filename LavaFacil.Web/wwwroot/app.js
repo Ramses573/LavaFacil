@@ -46,6 +46,7 @@ function setHeader() {
   $('#account-role').textContent = state.user.role;
   $('#avatar').textContent = (state.profile?.Nombre || state.user.name).slice(0, 2).toUpperCase();
   $('#clients-nav').hidden = !isStaff();
+  $('#reportes-nav').hidden = !isStaff();
   $('#admin-nav').hidden = !isStaff();
   $('#orders-nav').textContent = isStaff() ? 'Pedidos' : 'Mis pedidos';
   $('#orders-nav').hidden = !state.featuresReady;
@@ -211,7 +212,7 @@ async function route() {
     catch { /* La pantalla seleccionada presenta el error de conexión si continúa. */ }
   }
   if ((routeName === 'clients' || routeName === 'register') && !isStaff()) { location.hash = 'home'; notify('Esta función está disponible para empleados y administradores.'); return; }
-  if (['admin','employees','users','inventory','promotions','collections','payments','empresa'].includes(routeName)) {
+  if (['admin','employees','users','inventory','promotions','collections','payments','empresa','reportes'].includes(routeName)) {
     if (!isStaff()) { location.hash = 'home'; notify('Esta función está disponible para empleados y administradores.'); return; }
     if (!state.mantenimientosReady) { location.hash = 'home'; notify('Los mantenimientos están pendientes de activar. Ejecuta SQL/06_Mantenimientos.sql en LavaFacil.'); return; }
     if (['users','empresa'].includes(routeName) && !isAdmin()) { location.hash = 'admin'; notify('Solo los administradores pueden hacer esto.'); return; }
@@ -233,6 +234,7 @@ async function route() {
     case 'collections': await showCollections(version); break;
     case 'payments': await showPayments(version); break;
     case 'empresa': await showEmpresa(version); break;
+    case 'reportes': await showReportes(version); break;
     default: await showHome(version);
   }
 }

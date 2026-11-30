@@ -14,3 +14,15 @@ select,textarea{font:inherit;width:100%;border:1.5px solid #c8d3dc;border-radius
 .mail-link{display:block;text-align:center;margin-top:16px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .code-input{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:22px;font-weight:600;letter-spacing:.35em;text-align:center}
 @media(max-width:760px){.mail-banner{margin:10px 14px 0}.mail-title{font-size:24px}}
+/* --- Reportes --- */
+.report-filter{display:flex;flex-wrap:wrap;align-items:end;gap:16px;padding:22px;margin-bottom:24px}
+.report-filter label{flex:1;min-width:140px;font-size:14px}
+.report-filter .button{margin-top:4px}
+.report-summary{padding:16px 22px;margin:0 0 16px;background:var(--bg);border-radius:10px;font-size:14px;color:var(--muted)}
+.report-output table{width:100%;border-collapse:collapse;font-size:13px}
+.report-output th,.report-output td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+.report-output th{background:var(--bg);font-weight:600;color:var(--ink);position:sticky;top:0;z-index:1}
+.report-output td.price{text-align:right;font-variant-numeric:tabular-nums}
+.report-output .badge{padding:4px 8px;font-size:11px;border-radius:999px;white-space:nowrap}
+.report-output .badge.danger{background:#fff0ed;color:#9b3427}
+@media(max-width:760px){.report-filter{padding:18px;gap:12px}.report-filter label{min-width:120px}.report-filter .button{width:100%}.report-output table{display:block;overflow-x:auto}}

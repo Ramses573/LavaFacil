@@ -168,3 +168,100 @@ async function extendProfile(version){
 // Añadir la acción al listado existente sin duplicar su lógica de consulta.
 const originalShowClients=showClients;
 showClients=async function(version){await originalShowClients(version);if(version===state.routeVersion&&isAdmin()&&state.featuresReady)$('.page-heading').insertAdjacentHTML('beforeend','<a href="#client-account" class="button light">Crear cuenta de cliente</a>');};
+
+async function showReportes(version) {
+  page('Reportes de gestión', 'Análisis de información para toma de decisiones',
+    '<span class="hint">Filtra por rango de fechas y descarga los resultados para Excel/Power BI</span>',
+    `<section class="card filters report-filter">
+      <label>Desde<input type="date" name="desde"></label>
+      <label>Hasta<input type="date" name="hasta"></label>
+      <label>Top N clientes<input type="number" name="top" min="1" max="100" value="10" style="max-width:100px"></label>
+      <label>Umbral stock<input type="number" name="umbral" min="1" max="1000" value="10" style="max-width:100px"></label>
+      <button type="button" class="button primary" id="btn-ventas">Ventas por Servicio</button>
+      <button type="button" class="button mint" id="btn-top-clientes">Top Clientes</button>
+      <button type="button" class="button light" id="btn-rendimiento">Rendimiento Pedidos</button>
+      <button type="button" class="button light" id="btn-inventario">Inventario / Stock</button>
+    </section>
+    <section class="card table-card" id="report-output">
+      <p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>
+    </section>
+    <p class="footer-status"></p>`);
+
+  function getFiltros() {
+    const f = $('#report-filter');
+    return {
+      desde: f.querySelector('[name=desde]').value || null,
+      hasta: f.querySelector('[name=hasta]').value || null,
+      top: parseInt(f.querySelector('[name=top]').value) || 10,
+      umbral: parseInt(f.querySelector('[name=umbral]').value) || 10
+    };
+  }
+
+  async function cargar(endpoint, renderFn) {
+    const box = $('#report-output');
+    const btns = box.querySelectorAll('button');
+    btns.forEach(b => b.disabled = true);
+    box.innerHTML = '<p class="subtle">Consultando…</p>';
+    try {
+      const filtros = getFiltros();
+      const params = new URLSearchParams();
+      if (filtros.desde) params.set('desde', filtros.desde);
+      if (filtros.hasta) params.set('hasta', filtros.hasta);
+      if (endpoint.includes('top-clientes')) params.set('top', filtros.top);
+      if (endpoint.includes('inventario')) params.set('umbral', filtros.umbral);
+      const result = await request(endpoint + '?' + params.toString());
+      if (version !== state.routeVersion) return;
+      recordConnection(result);
+      $('#page-error').hidden = true;
+      renderFn(result.rows);
+    } catch (e) {
+      if (version === state.routeVersion) displayError(e.message, $('#page-error'));
+      box.innerHTML = '<p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>';
+    } finally {
+      btns.forEach(b => b.disabled = false);
+    }
+  }
+
+  function tablaVentas(rows) {
+    if (!rows.length) return '<p class="subtle">Sin datos en el rango seleccionado.</p>';
+    const totalIngresos = rows.reduce((s, r) => s + Number(r.IngresoTotalGenerado), 0);
+    const totalCant = rows.reduce((s, r) => s + Number(r.TotalCantidadVendida), 0);
+    return `<div class="report-summary">Total servicios: ${rows.length} · Cantidad vendida: ${totalCant.toFixed(2)} · Ingreso total: ${currency(totalIngresos)}</div>` +
+      `<table><thead><tr><th>Servicio</th><th>Categoría</th><th>Precio Unit.</th><th>Cant. Vendida</th><th>Ingreso Total</th><th>Pedidos</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${escapeHtml(r.Servicio)}</td><td>${escapeHtml(r.Categoria)}</td><td class="price">${currency(r.PrecioUnitario)}</td><td>${Number(r.TotalCantidadVendida).toFixed(2)}</td><td class="price">${currency(r.IngresoTotalGenerado)}</td><td>${r.TotalPedidosDistintos}</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  function tablaTopClientes(rows) {
+    if (!rows.length) return '<p class="subtle">Sin clientes en el rango seleccionado.</p>';
+    const totalGastado = rows.reduce((s, r) => s + Number(r.MontoTotalGastado), 0);
+    return `<div class="report-summary">Top ${rows.length} clientes · Gasto total: ${currency(totalGastado)}</div>` +
+      `<table><thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Email</th><th>Pedidos</th><th>Monto Total</th><th>Último Pedido</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${escapeHtml(r.NombreCompleto)}</td><td>${escapeHtml(r.Cedula)}</td><td>${escapeHtml(r.Telefono)}</td><td>${escapeHtml(r.Email)}</td><td>${r.TotalPedidosRealizados}</td><td class="price">${currency(r.MontoTotalGastado)}</td><td>${dateText(r.FechaUltimoPedido)}</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  function tablaRendimiento(rows) {
+    if (!rows.length) return '<p class="subtle">Sin pedidos en el rango seleccionado.</p>';
+    const totalPedidos = rows.reduce((s, r) => s + Number(r.CantidadPedidos), 0);
+    const totalValor = rows.reduce((s, r) => s + Number(r.ValorTotalPedidos), 0);
+    return `<div class="report-summary">Estados: ${rows.length} · Pedidos totales: ${totalPedidos} · Valor total: ${currency(totalValor)}</div>` +
+      `<table><thead><tr><th>Estado</th><th>Pedidos</th><th>Valor Total</th><th>Promedio</th><th>Primer Pedido</th><th>Último Pedido</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td>${r.CantidadPedidos}</td><td class="price">${currency(r.ValorTotalPedidos)}</td><td class="price">${currency(r.PromedioValorPedido)}</td><td>${dateText(r.PrimerPedidoEnRango)}</td><td>${dateText(r.UltimoPedidoEnRango)}</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  function tablaInventario(rows) {
+    if (!rows.length) return '<p class="subtle">Sin insumos registrados.</p>';
+    const alertas = rows.filter(r => r.EstadoStock.includes('ALERTA')).length;
+    return `<div class="report-summary">Insumos: ${rows.length} · ${alertas} con stock bajo</div>` +
+      `<table><thead><tr><th>Insumo</th><th>Stock Actual</th><th>Unidad</th><th>Stock Mínimo</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${escapeHtml(r.Insumo)}</td><td>${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td>${Number(r.StockMinimo).toFixed(2)}</td><td>${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  $('#btn-ventas').onclick = () => cargar('reportes/ventas', tablaVentas);
+  $('#btn-top-clientes').onclick = () => cargar('reportes/top-clientes', tablaTopClientes);
+  $('#btn-rendimiento').onclick = () => cargar('reportes/rendimiento-pedidos', tablaRendimiento);
+  $('#btn-inventario').onclick = () => cargar('reportes/inventario', tablaInventario);
+}
