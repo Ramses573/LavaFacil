@@ -1,0 +1,231 @@
+{
+    "archivo":  "Evidencia_Consultas_Oficiales.json",
+    "generado":  "2026-12-02 00:41",
+    "servidor":  "DESKTOP-EEOH9C5\\SQLEXPRESS",
+    "base":  "LavaFacil",
+    "origenDatos":  "Respaldo oficial del proyecto (PROYECTO 3/LAVA_FACIL.bak) restaurado",
+    "parametros":  {
+                       "fechaInicio":  "2026-01-01",
+                       "fechaFin":  "2026-12-31",
+                       "topN":  10,
+                       "umbral":  10
+                   },
+    "resumen":  {
+                    "ingresoTotalVentas":  26100,
+                    "cantidadTotalVendida":  8,
+                    "serviciosConVentas":  6,
+                    "clientesEnRanking":  6,
+                    "montoTotalClientes":  26100,
+                    "pedidosTotales":  6,
+                    "valorTotalPedidos":  26100,
+                    "estadosDistintos":  3,
+                    "insumos":  6,
+                    "insumosEnAlerta":  3
+                },
+    "ventasPorServicio":  [
+                              {
+                                  "IdServicio":  2002,
+                                  "Servicio":  "Lavado de edredón",
+                                  "Categoria":  "Unidad",
+                                  "PrecioUnitario":  6500,
+                                  "TotalCantidadVendida":  1,
+                                  "IngresoTotalGenerado":  6500,
+                                  "TotalPedidosDistintos":  1
+                              },
+                              {
+                                  "IdServicio":  2003,
+                                  "Servicio":  "Lavado de uniformes",
+                                  "Categoria":  "Uniforme",
+                                  "PrecioUnitario":  3000,
+                                  "TotalCantidadVendida":  2,
+                                  "IngresoTotalGenerado":  6000,
+                                  "TotalPedidosDistintos":  1
+                              },
+                              {
+                                  "IdServicio":  6,
+                                  "Servicio":  "Edredones demo 3",
+                                  "Categoria":  "Unidad",
+                                  "PrecioUnitario":  6000,
+                                  "TotalCantidadVendida":  1,
+                                  "IngresoTotalGenerado":  6000,
+                                  "TotalPedidosDistintos":  1
+                              },
+                              {
+                                  "IdServicio":  2001,
+                                  "Servicio":  "Lavado estándar",
+                                  "Categoria":  "Kilogramo",
+                                  "PrecioUnitario":  1800,
+                                  "TotalCantidadVendida":  2,
+                                  "IngresoTotalGenerado":  3600,
+                                  "TotalPedidosDistintos":  1
+                              },
+                              {
+                                  "IdServicio":  5,
+                                  "Servicio":  "Uniformes deportivos",
+                                  "Categoria":  "Uniforme",
+                                  "PrecioUnitario":  2500,
+                                  "TotalCantidadVendida":  1,
+                                  "IngresoTotalGenerado":  2500,
+                                  "TotalPedidosDistintos":  1
+                              },
+                              {
+                                  "IdServicio":  4,
+                                  "Servicio":  "Lavado, secado y doblado",
+                                  "Categoria":  "Kilogramo",
+                                  "PrecioUnitario":  1500,
+                                  "TotalCantidadVendida":  1,
+                                  "IngresoTotalGenerado":  1500,
+                                  "TotalPedidosDistintos":  1
+                              }
+                          ],
+    "topClientes":  [
+                        {
+                            "IdCliente":  2002,
+                            "Cedula":  "DEMO-P2-C002",
+                            "NombreCompleto":  "Luis Solano Rojas",
+                            "Telefono":  "70000002",
+                            "Email":  "luis.p2@example.test",
+                            "Activo":  true,
+                            "TotalPedidosRealizados":  1,
+                            "MontoTotalGastado":  6500,
+                            "FechaUltimoPedido":  "\/Date(1792854900000)\/"
+                        },
+                        {
+                            "IdCliente":  2003,
+                            "Cedula":  "DEMO-P2-C003",
+                            "NombreCompleto":  "María Castro Díaz",
+                            "Telefono":  "70000003",
+                            "Email":  "maria.p2@example.test",
+                            "Activo":  true,
+                            "TotalPedidosRealizados":  1,
+                            "MontoTotalGastado":  6000,
+                            "FechaUltimoPedido":  "\/Date(1792855800000)\/"
+                        },
+                        {
+                            "IdCliente":  1009,
+                            "Cedula":  "DEMO-CLIENTE-3",
+                            "NombreCompleto":  "Cliente Demo 3 Datos Ficticios",
+                            "Telefono":  "00000000",
+                            "Email":  "cliente.demo.3@example.test",
+                            "Activo":  true,
+                            "TotalPedidosRealizados":  1,
+                            "MontoTotalGastado":  6000,
+                            "FechaUltimoPedido":  "\/Date(1791771060760)\/"
+                        },
+                        {
+                            "IdCliente":  2001,
+                            "Cedula":  "DEMO-P2-C001",
+                            "NombreCompleto":  "Ana Vargas Mora",
+                            "Telefono":  "70000001",
+                            "Email":  "ana.p2@example.test",
+                            "Activo":  true,
+                            "TotalPedidosRealizados":  1,
+                            "MontoTotalGastado":  3600,
+                            "FechaUltimoPedido":  "\/Date(1792854000000)\/"
+                        },
+                        {
+                            "IdCliente":  1008,
+                            "Cedula":  "DEMO-CLIENTE-2",
+                            "NombreCompleto":  "Cliente Demo 2 Datos Ficticios",
+                            "Telefono":  "00000000",
+                            "Email":  "cliente.demo.2@example.test",
+                            "Activo":  true,
+                            "TotalPedidosRealizados":  1,
+                            "MontoTotalGastado":  2500,
+                            "FechaUltimoPedido":  "\/Date(1791771060760)\/"
+                        },
+                        {
+                            "IdCliente":  1007,
+                            "Cedula":  "DEMO-CLIENTE-1",
+                            "NombreCompleto":  "Cliente Demo 1 Datos Ficticios",
+                            "Telefono":  "00000000",
+                            "Email":  "cliente.demo.1@example.test",
+                            "Activo":  true,
+                            "TotalPedidosRealizados":  1,
+                            "MontoTotalGastado":  1500,
+                            "FechaUltimoPedido":  "\/Date(1791771060757)\/"
+                        }
+                    ],
+    "rendimientoPedidos":  [
+                               {
+                                   "Estado":  "Pendiente",
+                                   "CantidadPedidos":  4,
+                                   "ValorTotalPedidos":  13600,
+                                   "PromedioValorPedido":  3400,
+                                   "PrimerPedidoEnRango":  "\/Date(1791771060757)\/",
+                                   "UltimoPedidoEnRango":  "\/Date(1792854000000)\/"
+                               },
+                               {
+                                   "Estado":  "Recibido",
+                                   "CantidadPedidos":  1,
+                                   "ValorTotalPedidos":  6500,
+                                   "PromedioValorPedido":  6500,
+                                   "PrimerPedidoEnRango":  "\/Date(1792854900000)\/",
+                                   "UltimoPedidoEnRango":  "\/Date(1792854900000)\/"
+                               },
+                               {
+                                   "Estado":  "En proceso",
+                                   "CantidadPedidos":  1,
+                                   "ValorTotalPedidos":  6000,
+                                   "PromedioValorPedido":  6000,
+                                   "PrimerPedidoEnRango":  "\/Date(1792855800000)\/",
+                                   "UltimoPedidoEnRango":  "\/Date(1792855800000)\/"
+                               }
+                           ],
+    "inventario":  [
+                       {
+                           "IdInventario":  1,
+                           "Insumo":  "Detergente demo",
+                           "StockActual":  10,
+                           "UnidadMedida":  "Litro",
+                           "StockMinimo":  2,
+                           "FechaActualizacion":  "\/Date(1791771060930)\/",
+                           "EstadoStock":  "ALERTA: STOCK BAJO"
+                       },
+                       {
+                           "IdInventario":  2,
+                           "Insumo":  "Suavizante demo",
+                           "StockActual":  10,
+                           "UnidadMedida":  "Litro",
+                           "StockMinimo":  2,
+                           "FechaActualizacion":  "\/Date(1791771060933)\/",
+                           "EstadoStock":  "ALERTA: STOCK BAJO"
+                       },
+                       {
+                           "IdInventario":  3,
+                           "Insumo":  "Bolsas demo 3",
+                           "StockActual":  10,
+                           "UnidadMedida":  "Unidad",
+                           "StockMinimo":  2,
+                           "FechaActualizacion":  "\/Date(1791771060933)\/",
+                           "EstadoStock":  "ALERTA: STOCK BAJO"
+                       },
+                       {
+                           "IdInventario":  2002,
+                           "Insumo":  "Suavizante",
+                           "StockActual":  18,
+                           "UnidadMedida":  "Litro",
+                           "StockMinimo":  4,
+                           "FechaActualizacion":  "\/Date(1792857600000)\/",
+                           "EstadoStock":  "ÓPTIMO"
+                       },
+                       {
+                           "IdInventario":  2001,
+                           "Insumo":  "Detergente líquido",
+                           "StockActual":  25,
+                           "UnidadMedida":  "Litro",
+                           "StockMinimo":  5,
+                           "FechaActualizacion":  "\/Date(1792857600000)\/",
+                           "EstadoStock":  "ÓPTIMO"
+                       },
+                       {
+                           "IdInventario":  2003,
+                           "Insumo":  "Bolsas transparentes",
+                           "StockActual":  150,
+                           "UnidadMedida":  "Unidad",
+                           "StockMinimo":  30,
+                           "FechaActualizacion":  "\/Date(1792857600000)\/",
+                           "EstadoStock":  "ÓPTIMO"
+                       }
+                   ]
+}
