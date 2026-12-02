@@ -1,7 +1,7 @@
 ﻿IdPedido,IdCliente,FechaPedido,FechaEntregaEstimada,Estado,Total,Observaciones
-2,1007,"2026-10-11 20:11:00.757","2026-10-15 00:00:00.000",Pendiente,1500.00,Pedido ficticio para entrega del proyecto
-3,1008,"2026-10-11 20:11:00.760","2026-10-15 00:00:00.000",Pendiente,2500.00,Pedido ficticio para entrega del proyecto
-4,1009,"2026-10-11 20:11:00.760","2026-10-15 00:00:00.000",Pendiente,6000.00,Pedido ficticio para entrega del proyecto
-2001,2001,"2026-10-24 09:00:00.000","2026-10-26 15:00:00.000",Pendiente,3600.00,Carga BCP Proyecto 2
-2002,2002,"2026-10-24 09:15:00.000","2026-10-27 16:00:00.000",Recibido,6500.00,Carga BCP Proyecto 2
-2003,2003,"2026-10-24 09:30:00.000","2026-10-28 14:00:00.000",En proceso,6000.00,Carga BCP Proyecto 2
+2,1007,"2026-10-11 20:11:00.757","2026-10-15 00:00:00.000",Pendiente,1500.00,"Favor entregar doblado por separado, sin perfume fuerte"
+3,1008,"2026-10-11 20:11:00.760","2026-10-15 00:00:00.000",Pendiente,2500.00,Uniformes de fútbol con manchas de barro en pantaloneta
+4,1009,"2026-10-11 20:11:00.760","2026-10-15 00:00:00.000",Pendiente,6000.00,Edredón sintético con mancha de café en esquina superior
+2001,2001,"2026-10-24 09:00:00.000","2026-10-26 15:00:00.000",Pendiente,3600.00,"Ropa delicada de algodón, usar temperatura baja de secado"
+2002,2002,"2026-10-24 09:15:00.000","2026-10-27 16:00:00.000",Recibido,6500.00,"Edredón pluma de ganso, empacar en bolsa sellada"
+2003,2003,"2026-10-24 09:30:00.000","2026-10-28 14:00:00.000",En proceso,6000.00,"Uniformes de taller mecánico, lavado de grasa pesado"
