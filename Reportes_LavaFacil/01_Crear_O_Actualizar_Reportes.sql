@@ -1,21 +1,28 @@
 -- ============================================================================
 -- LavaFacil - Proyecto 3: Reportes para Toma de Decisiones del Dueño
--- Contiene: 4 Procedimientos Almacenados (SP) con consultas detalladas,
---           parámetros de filtrado y ejemplos de ejecución para SSMS, Excel y Power BI.
+-- Crea o ACTUALIZA los 4 procedimientos almacenados de reportes.
+-- Es idempotente: se puede ejecutar sobre una base vacia o sobre la base que
+-- ya tiene los SP creados (CREATE OR ALTER reemplaza el cuerpo existente).
+-- Requiere SQL Server 2016 SP1 o superior (o Azure SQL).
 -- ============================================================================
 
 USE [LavaFacil]
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 -- ============================================================================
 -- REPORTE 1: Ventas e Ingresos por Tipo de Servicio
 -- Objetivo: Evaluar qué servicios generan más ingresos y volumen de pedidos.
 -- Columnas reales: Servicios(NombreServicio, TipoCobro, PrecioBase)
+-- Importante: las sumas del detalle solo cuentan pedidos dentro del rango de
+-- fechas. El LEFT JOIN conserva los servicios sin ventas (con 0), pero los
+-- detalles de pedidos fuera del rango no deben sumar.
 -- ============================================================================
-
-GO
-
-CREATE PROCEDURE dbo.SP_Reporte_VentasPorServicio
+CREATE OR ALTER PROCEDURE dbo.SP_Reporte_VentasPorServicio
     @FechaInicio DATETIME = NULL,
     @FechaFin DATETIME = NULL
 AS
@@ -53,10 +60,7 @@ GO
 -- Columnas reales: Clientes(Nombre, Apellidos, Cedula, Telefono, Email, Activo)
 --                 Pedidos(IdCliente, FechaPedido, Total)
 -- ============================================================================
-
-GO
-
-CREATE PROCEDURE dbo.SP_Reporte_TopClientes
+CREATE OR ALTER PROCEDURE dbo.SP_Reporte_TopClientes
     @TopN INT = 10,
     @FechaInicio DATETIME = NULL,
     @FechaFin DATETIME = NULL
@@ -99,10 +103,7 @@ GO
 -- Objetivo: Medir volumen de pedidos por estado, métodos de pago y tiempos.
 -- Columnas reales: Pedidos(Estado, FechaPedido, Total)
 -- ============================================================================
-
-GO
-
-CREATE PROCEDURE dbo.SP_Reporte_RendimientoPedidos
+CREATE OR ALTER PROCEDURE dbo.SP_Reporte_RendimientoPedidos
     @FechaInicio DATETIME = NULL,
     @FechaFin DATETIME = NULL
 AS
@@ -132,10 +133,7 @@ GO
 -- Columnas reales: Inventario(NombreProducto, Cantidad, UnidadMedida, FechaActualizacion, CantidadMinima)
 -- NOTA: No hay CostoUnitario en la tabla actual; se omite valor total de inventario.
 -- ============================================================================
-
-GO
-
-CREATE PROCEDURE dbo.SP_Reporte_InventarioStock
+CREATE OR ALTER PROCEDURE dbo.SP_Reporte_InventarioStock
     @UmbralAlerta INT = 10
 AS
 BEGIN
@@ -160,6 +158,23 @@ END
 GO
 
 -- ============================================================================
+-- VERIFICACION FINAL
+-- Si algo fallo arriba, SSMS sigue ejecutando por defecto: este bloque comprueba
+-- que los 4 procedimientos existan y aborta con error si falta alguno.
+-- ============================================================================
+IF (
+    SELECT COUNT(*) 
+    FROM sys.procedures 
+    WHERE schema_id = SCHEMA_ID('dbo') 
+      AND name IN ('SP_Reporte_VentasPorServicio', 'SP_Reporte_TopClientes',
+                   'SP_Reporte_RendimientoPedidos', 'SP_Reporte_InventarioStock')
+) = 4
+    PRINT 'Los 4 procedimientos de reportes quedaron creados/actualizados correctamente.';
+ELSE
+    THROW 50010, 'Faltan procedimientos de reportes: revise los errores anteriores.', 1;
+GO
+
+-- ============================================================================
 -- EJEMPLOS DE PRUEBA (Para demostrar en SSMS ante la profesora)
 -- ============================================================================
 /*
@@ -175,4 +190,3 @@ EXEC dbo.SP_Reporte_RendimientoPedidos;
 -- 4. Control de Inventario (alerta si stock <= 15)
 EXEC dbo.SP_Reporte_InventarioStock @UmbralAlerta = 15;
 */
-print 'Script de Reportes del Proyecto 3 creado correctamente en la base [LavaFacil].'

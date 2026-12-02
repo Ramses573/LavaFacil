@@ -1,68 +1,102 @@
 LAVAFÁCIL — GUÍA PARA LA DEMOSTRACIÓN
 Presentación: miércoles 9 de diciembre de 2026
 
-ENTREGABLE FINAL VERIFICADO
-Archivo: LavaFacil.pbix, guardado desde Power BI Desktop.
-Se cerró y reabrió el PBIX final y se revisaron visualmente sus cuatro páginas sin errores de gráficos.
-Contiene 17 visuales y el modelo de datos importado. Se comprobó la integridad del archivo.
-Valores del modelo reabierto: ₡20.000 ventas; cuatro clientes; cuatro pedidos y dos estados; tres insumos y tres alertas.
-El ranking de clientes queda ordenado por compras de mayor a menor, tanto en el gráfico como en la tabla.
-El gráfico de inventario muestra existencias 10 frente a mínimo 2 para los tres insumos.
-Se comprobaron filtros visuales: Kilogramo reduce ventas a ₡1.500; MOISES AGUILAR reduce compras a ₡10.000; Pendiente reduce pedidos a tres y ticket promedio a ₡3.333,33 aproximadamente.
-Las evidencias del archivo final son Verificacion_PBIX.json y Prueba_PBIX_reabierto.json.
-Los cambios finales de orden y presentación están contenidos en el PBIX entregado; las carpetas PBIP conservadas son copias de trabajo y pueden no incluir el último ajuste de orden del ranking.
+CONTENIDO DEL ENTREGABLE (carpeta Reportes_LavaFacil)
+- LavaFacil.pbix: 4 páginas y 17 visuales (Ventas 4, Top clientes 4, Pedidos 5, Inventario 4).
+- 01_Crear_O_Actualizar_Reportes.sql: crea o actualiza los 4 procedimientos (idempotente).
+- Consultas_M: las 4 consultas y los 6 parámetros exportados del modelo.
+- Tema_LavaFacil.json: tema visual aplicado.
+- Evidencia_Consultas_Oficiales.json: resultados reales de los 4 SP sobre la base oficial.
 
-CONEXIÓN COMPROBADA EN ESTA COMPUTADORA
-Servidor: LAPTOP-D0TECCJR\LAVAFACIL2022
-Base: LavaFacil. Autenticación: Windows.
-El servidor DESKTOP-EEOH9C5\SQLEXPRESS indicado originalmente no respondió.
-No se borraron ni reemplazaron bases ni datos existentes.
+¡IMPORTANTE — ACTUALIZAR ANTES DE PRESENTAR!
+El archivo PBIX se guardó con los datos importados de la instancia de desarrollo
+(LAPTOP-D0TECCJR\LAVAFACIL2022), que tenía un subconjunto de prueba.
+Todos los números de esta guía corresponden a la BASE OFICIAL del proyecto
+(SQL/LavaFacil_Actualizado.sql): 6 servicios, 6 clientes, 6 pedidos, 3 estados,
+6 insumos y ₡26.100 en ventas.
+Para que el PBIX muestre estos números:
+  1) Inicio > Transformar datos (flecha) > Editar parámetros.
+  2) pServidor = instancia donde está la base oficial (p. ej. DESKTOP-EEOH9C5\SQLEXPRESS).
+  3) Aceptar, luego Inicio > Actualizar y guardar el archivo.
+Si los números en pantalla no coinciden con esta guía, faltó ese paso.
+
+CONEXIÓN
+Servidor: el parámetro pServidor (debe tener la base LavaFacil).
+Base: el parámetro pBaseDatos (valor actual: LavaFacil).
+Autenticación: Windows; el usuario debe tener permiso en la base.
+En modo Importación el PBIX abre y muestra los datos guardados sin conexión;
+solo "Actualizar" necesita la instancia disponible.
 
 QUÉ EXPLICAR EN CADA PÁGINA
-1. Ventas por servicio: permite decidir qué servicios promover. El período completo de 2026 devuelve ₡20.000. El filtro Kilogramo deja ₡1.500. El ingreso corresponde a los subtotales del detalle de pedidos; no equivale necesariamente a dinero cobrado ni excluye automáticamente pedidos cancelados.
-2. Top clientes: identifica clientes para fidelización. Hay cuatro clientes en el período, con compras por ₡20.000. Elegir MOISES AGUILAR deja ₡10.000. Top N limita los resultados en SQL antes de cargarlos.
-3. Rendimiento de pedidos: muestra cuatro pedidos: tres Pendiente y uno Recibido. El ticket promedio general es ₡5.000. Elegir Pendiente deja tres pedidos y un promedio aproximado de ₡3.333,33. El promedio general se calcula como valor total dividido entre cantidad total, no como promedio simple de promedios por estado.
-4. Inventario: muestra tres insumos, cada uno con existencias 10 y mínimo 2. Con umbral 10, los tres están en alerta porque el SP compara existencias <= umbral. El mínimo almacenado se muestra como referencia; no determina esta alerta. No sumar cantidades de unidades diferentes (litros y unidades).
+1. Ventas por servicio (KPI + barras + tabla + segmentador de categoría)
+   Período completo 2026: ₡26.100 y 8 unidades vendidas en los 6 servicios.
+   El segmentador Kilogramo deja ₡3.600 (Lavado estándar).
+   El ingreso son los subtotales del detalle de pedidos: no equivale necesariamente
+   a dinero cobrado ni excluye pedidos cancelados. Las sumas respetan el rango de fechas.
+2. Top clientes (KPI + barras de ranking + tabla + segmentador)
+   Período completo 2026: 6 clientes por ₡26.100. El primero es Luis Solano Rojas con ₡6.500.
+   El ranking está ordenado de mayor a menor, igual que la tabla.
+   Top N limita los resultados en SQL antes de cargarlos al modelo.
+3. Rendimiento de pedidos (2 KPI + dona por estado + tabla + segmentador)
+   6 pedidos: Pendiente 4 (₡13.600, promedio ₡3.400), Recibido 1 (₡6.500),
+   En proceso 1 (₡6.000). Ticket promedio general ₡4.350.
+   El promedio general se calcula como valor total entre cantidad total,
+   no como promedio simple de promedios por estado.
+4. Inventario (KPI + barras + tabla + segmentador)
+   6 insumos. Con umbral 10 hay 3 en alerta (los demo con 10 unidades) y
+   3 óptimos (25, 18 y 150). La alerta la define el umbral, no CantidadMinima:
+   el mínimo almacenado se muestra solo como referencia.
+   No sumar cantidades de unidades diferentes (litros y unidades).
 
 FILTROS VISUALES Y PARÁMETROS
-Los filtros de cada página cambian inmediatamente los gráficos y tablas que ya están cargados. No vuelven a ejecutar los procedimientos.
-Las fechas, Top N y umbral son parámetros de Power Query. Para cambiarlos: Inicio > Transformar datos (flecha) > Editar parámetros; cambiar los valores, Aceptar y Aplicar cambios/Actualizar si Power BI lo solicita.
-En ventanas compactas puede aparecer Inicio > Consultas > Transformar datos (flecha) > Editar parámetros.
-La actualización vuelve a ejecutar los procedimientos en SQL Server. SQL Server debe estar disponible y el usuario Windows debe tener acceso.
-En modo Importación un segmentador no se convierte automáticamente en un parámetro del procedimiento.
-Las consultas incluyen todo el día final: convierten la fecha final a las 23:59:59.997, compatible con DATETIME.
+Los segmentadores de cada página cambian al instante los gráficos y tablas ya cargados:
+no vuelven a ejecutar los procedimientos.
+Las fechas, Top N y umbral son parámetros de Power Query. Para cambiarlos:
+Inicio > Transformar datos (flecha) > Editar parámetros > cambiar valores > Aceptar,
+y luego Aplicar cambios/Actualizar.
+La actualización vuelve a ejecutar los procedimientos en SQL Server.
+En modo Importación un segmentador no se convierte automáticamente en un parámetro del SP.
+Las consultas incluyen todo el día final: convierten la fecha final a 23:59:59.997,
+compatible con DATETIME (el SP compara con BETWEEN sobre FechaPedido).
 
-PRUEBA DE CONFIGURACIÓN COMPROBADA DENTRO DEL MODELO POWER BI
-Fecha inicio: 19/10/2026
-Fecha fin: 19/10/2026
-Top N: 1
-Umbral: 0
-Resultado real: ventas ₡10.000; un cliente por ₡10.000; un pedido; un estado; tres insumos y cero alertas.
-Luego se restauraron 01/01/2026–31/12/2026, Top 10, umbral 10.
-Resultado restaurado: ventas ₡20.000; cuatro clientes; cuatro pedidos; dos estados; tres insumos y tres alertas.
-Evidencia: Prueba_Modelo_inicial.json, Prueba_Modelo_parametros_prueba.json y Prueba_Modelo_restaurado.json.
-La prueba de cambio de parámetros se ejecutó mediante la conexión local del modelo de Power BI, con actualización real de las cuatro tablas. No se modificaron filas de SQL Server.
+PRUEBA DE PARÁMETROS COMPROBADA
+Fecha inicio = 24/10/2026, fecha fin = 24/10/2026, Top N = 1, umbral = 0.
+Resultado: ventas ₡16.100 (3.600 + 6.500 + 6.000); un solo cliente (Luis Solano Rojas, ₡6.500);
+3 pedidos y 3 estados; 6 insumos y 0 alertas.
+Restaurado: 01/01/2026 – 31/12/2026, Top 10, umbral 10.
+Resultado: ₡26.100; 6 clientes; 6 pedidos y 3 estados; 6 insumos y 3 alertas.
+Evidencia de los valores del período completo: Evidencia_Consultas_Oficiales.json.
+No se modificó ninguna fila de SQL Server durante las pruebas.
 
 PROCEDIMIENTOS UTILIZADOS
 dbo.SP_Reporte_VentasPorServicio(@FechaInicio, @FechaFin)
 dbo.SP_Reporte_TopClientes(@TopN, @FechaInicio, @FechaFin)
 dbo.SP_Reporte_RendimientoPedidos(@FechaInicio, @FechaFin)
 dbo.SP_Reporte_InventarioStock(@UmbralAlerta)
-Se corrigió localmente VentasPorServicio para que las sumas del detalle respeten las fechas; el código original mantenía importes fuera del período por su LEFT JOIN.
-Rendimiento entrega un resumen por estado: no permite construir una tendencia mensual real sin una consulta adicional. Por eso se usa distribución por estado y una tabla.
+El script 01_Crear_O_Actualizar_Reportes.sql usa CREATE OR ALTER: se puede ejecutar
+sobre una base vacía o sobre una que ya tiene los SP, y siempre aplica la versión vigente.
+Corrección en VentasPorServicio: las sumas del detalle usan
+SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Subtotal ELSE 0 END)
+para no incluir detalles de pedidos fuera del rango de fechas.
+Rendimiento entrega un resumen por estado: no permite una tendencia mensual real sin
+una consulta adicional; por eso se usa distribución por estado y tabla.
 
 GUION BREVE
-“Estos cuatro reportes utilizan procedimientos almacenados con parámetros. Nos ayudan a decidir qué servicios promover, a qué clientes fidelizar, qué pedidos atender y qué insumos revisar. Los filtros actúan sobre los datos importados; los parámetros cambian la consulta y necesitan actualización. Ahora demostraré ambos comportamientos.”
+“Estos cuatro reportes utilizan procedimientos almacenados con parámetros. Nos ayudan a
+decidir qué servicios promover, a qué clientes fidelizar, qué pedidos atender y qué insumos
+revisar. Los filtros actúan sobre los datos importados; los parámetros cambian la consulta
+y necesitan actualización. Ahora demostraré ambos comportamientos.”
 
 ANTES DE PRESENTAR
-Abrir el archivo PBIX final y revisar las cuatro páginas.
-Para mostrar los datos guardados no se necesita conexión; para Actualizar sí se necesita la instancia local.
-Mantener los parámetros en todo 2026, Top 10 y umbral 10 al comenzar.
-Restablecer los filtros después de cada ejemplo.
-Llevar el PBIX, el código/consultas M y las evidencias de pruebas.
-El enunciado también pide script de estructura y datos, backup y código web/servicios; este informe no sustituye esos otros entregables.
+- Abrir el PBIX y confirmar que los números coinciden con esta guía (si no, faltó Actualizar).
+- Mantener los parámetros en 01/01/2026 – 31/12/2026, Top 10 y umbral 10 al comenzar.
+- Restablecer los filtros después de cada ejemplo.
+- Llevar el PBIX, el script SQL, las consultas M y la evidencia JSON.
+- El script de estructura y datos de toda la base está en SQL/LavaFacil_Actualizado.sql
+  del repositorio, junto con el backup y el código web/servicios del resto del proyecto.
 
 ESTADO DE LA APLICACIÓN WEB
 La aplicación se inició con dotnet run --project LavaFacil.Web.
 http://localhost:5088/#reportes respondió HTTP 200.
-El endpoint de ventas respondió HTTP 401 sin sesión: no se comprobó igualdad de resultados con una sesión web autenticada.
+El endpoint de ventas respondió HTTP 401 sin sesión: no se comprobó igualdad de resultados
+con una sesión web autenticada.
