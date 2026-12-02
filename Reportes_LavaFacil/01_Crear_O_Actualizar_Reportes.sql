@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 -- LavaFacil - Proyecto 3: Reportes para Toma de Decisiones del Dueño
 -- Crea o ACTUALIZA los 4 procedimientos almacenados de reportes.
 -- Es idempotente: se puede ejecutar sobre una base vacia o sobre la base que

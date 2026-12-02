@@ -1,6 +1,6 @@
 {
     "archivo":  "Evidencia_Consultas_Oficiales.json",
-    "generado":  "2026-12-02 00:23",
+    "generado":  "2026-12-02 00:41",
     "servidor":  "DESKTOP-EEOH9C5\\SQLEXPRESS",
     "base":  "LavaFacil",
     "origenDatos":  "Respaldo oficial del proyecto (PROYECTO 3/LAVA_FACIL.bak) restaurado",
@@ -207,16 +207,16 @@
                            "UnidadMedida":  "Litro",
                            "StockMinimo":  4,
                            "FechaActualizacion":  "\/Date(1792857600000)\/",
-                           "EstadoStock":  "Ã“PTIMO"
+                           "EstadoStock":  "ÓPTIMO"
                        },
                        {
                            "IdInventario":  2001,
-                           "Insumo":  "Detergente lÃ­quido",
+                           "Insumo":  "Detergente líquido",
                            "StockActual":  25,
                            "UnidadMedida":  "Litro",
                            "StockMinimo":  5,
                            "FechaActualizacion":  "\/Date(1792857600000)\/",
-                           "EstadoStock":  "Ã“PTIMO"
+                           "EstadoStock":  "ÓPTIMO"
                        },
                        {
                            "IdInventario":  2003,
@@ -225,7 +225,7 @@
                            "UnidadMedida":  "Unidad",
                            "StockMinimo":  30,
                            "FechaActualizacion":  "\/Date(1792857600000)\/",
-                           "EstadoStock":  "Ã“PTIMO"
+                           "EstadoStock":  "ÓPTIMO"
                        }
                    ]
 }
