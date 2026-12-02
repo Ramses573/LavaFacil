@@ -31,8 +31,8 @@ BEGIN
         s.NombreServicio AS Servicio,
         s.TipoCobro AS Categoria,
         s.PrecioBase AS PrecioUnitario,
-        ISNULL(SUM(dp.Cantidad), 0) AS TotalCantidadVendida,
-        ISNULL(SUM(dp.Subtotal), 0) AS IngresoTotalGenerado,
+        ISNULL(SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Cantidad ELSE 0 END), 0) AS TotalCantidadVendida,
+        ISNULL(SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Subtotal ELSE 0 END), 0) AS IngresoTotalGenerado,
         COUNT(DISTINCT p.IdPedido) AS TotalPedidosDistintos
     FROM dbo.Servicios s
     LEFT JOIN dbo.DetallePedido dp ON s.IdServicio = dp.IdServicio
