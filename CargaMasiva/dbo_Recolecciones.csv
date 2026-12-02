@@ -1,0 +1,7 @@
+﻿IdRecoleccion,IdPedido,Direccion,FechaProgramada,Estado,Observaciones
+1,2,Direccion ficticia 1,"2026-10-14 00:00:00.000",Programada,Recoleccion ficticia para entrega
+2,3,Direccion ficticia 2,"2026-10-14 00:00:00.000",Programada,Recoleccion ficticia para entrega
+3,4,Direccion ficticia 3,"2026-10-14 00:00:00.000",Programada,Recoleccion ficticia para entrega
+2001,2001,Turrialba centro,"2026-10-24 11:00:00.000",Programada,Dato de prueba Proyecto 2
+2002,2002,La Suiza Turrialba,"2026-10-24 11:30:00.000",Recolectada,Dato de prueba Proyecto 2
+2003,2003,Santa Cruz Turrialba,"2026-10-24 12:00:00.000",Cancelada,Dato de prueba Proyecto 2
