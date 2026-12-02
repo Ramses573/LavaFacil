@@ -1,4 +1,4 @@
-USE LavaFacil;
+﻿USE LavaFacil;
 GO
 SET NOCOUNT ON;
 IF EXISTS(SELECT 1 FROM dbo.Usuarios)

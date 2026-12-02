@@ -1,4 +1,4 @@
--- Mantenimientos del proyecto final: empleados, usuarios, inventario, promociones,
+﻿-- Mantenimientos del proyecto final: empleados, usuarios, inventario, promociones,
 -- recolectos, pagos, empresa y borrado seguro de servicios.
 -- Idempotente: se puede ejecutar varias veces sobre la misma base.
 -- Todo pasa por app_Autorizar/app_ExigirAdministrador: el id de usuario llega por la cookie.

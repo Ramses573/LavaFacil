@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 --  LavaFacil - Script completo actualizado (estructura + datos + programacion)
 --  Generado: 2026-11-30 12:56 desde [DESKTOP-EEOH9C5\SQLEXPRESS].[LavaFacil]
 --  Tablas: 32 | Procedimientos: 54 | Vistas: 0 | Funciones: 0
@@ -712,7 +712,7 @@ SET IDENTITY_INSERT [dbo].[Inventario] ON
 INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (1, N'Detergente demo', N'Datos ficticios del proyecto', CAST(10.00 AS Decimal(10, 2)), N'Litro', CAST(2.00 AS Decimal(10, 2)), CAST(N'2026-10-11T20:11:00.930' AS DateTime), 1)
 INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (2, N'Suavizante demo', N'Datos ficticios del proyecto', CAST(10.00 AS Decimal(10, 2)), N'Litro', CAST(2.00 AS Decimal(10, 2)), CAST(N'2026-10-11T20:11:00.933' AS DateTime), 1)
 INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (3, N'Bolsas demo 3', N'Datos ficticios del proyecto', CAST(10.00 AS Decimal(10, 2)), N'Unidad', CAST(2.00 AS Decimal(10, 2)), CAST(N'2026-10-11T20:11:00.933' AS DateTime), 1)
-INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (2001, N'Detergente lÃ­quido', N'Detergente concentrado', CAST(25.00 AS Decimal(10, 2)), N'Litro', CAST(5.00 AS Decimal(10, 2)), CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
+INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (2001, N'Detergente líquido', N'Detergente concentrado', CAST(25.00 AS Decimal(10, 2)), N'Litro', CAST(5.00 AS Decimal(10, 2)), CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
 INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (2002, N'Suavizante', N'Suavizante floral', CAST(18.00 AS Decimal(10, 2)), N'Litro', CAST(4.00 AS Decimal(10, 2)), CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
 INSERT [dbo].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (2003, N'Bolsas transparentes', N'Bolsas para entrega', CAST(150.00 AS Decimal(10, 2)), N'Unidad', CAST(30.00 AS Decimal(10, 2)), CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
 SET IDENTITY_INSERT [dbo].[Inventario] OFF
@@ -863,7 +863,7 @@ SET IDENTITY_INSERT [EvidenciaSSMS20261104].[DetallePedido] OFF
 GO
 SET IDENTITY_INSERT [EvidenciaSSMS20261104].[Inventario] ON 
 
-INSERT [EvidenciaSSMS20261104].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (1, N'Detergente lÃ­quido', N'Detergente concentrado', N'25.00', N'Litro', N'5.00', CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
+INSERT [EvidenciaSSMS20261104].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (1, N'Detergente líquido', N'Detergente concentrado', N'25.00', N'Litro', N'5.00', CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
 INSERT [EvidenciaSSMS20261104].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (2, N'Suavizante', N'Suavizante floral', N'18.00', N'Litro', N'4.00', CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
 INSERT [EvidenciaSSMS20261104].[Inventario] ([IdInventario], [NombreProducto], [Descripcion], [Cantidad], [UnidadMedida], [CantidadMinima], [FechaActualizacion], [Activo]) VALUES (3, N'Bolsas transparentes', N'Bolsas para entrega', N'150.00', N'Unidad', N'30.00', CAST(N'2026-10-24T10:00:00.000' AS DateTime), 1)
 SET IDENTITY_INSERT [EvidenciaSSMS20261104].[Inventario] OFF
@@ -2280,7 +2280,7 @@ BEGIN
         i.FechaActualizacion,
         CASE 
             WHEN i.Cantidad <= @UmbralAlerta THEN 'ALERTA: STOCK BAJO'
-            ELSE 'Ã“PTIMO'
+            ELSE 'ÓPTIMO'
         END AS EstadoStock
     FROM dbo.Inventario i
     ORDER BY i.Cantidad ASC;

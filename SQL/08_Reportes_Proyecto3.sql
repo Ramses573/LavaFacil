@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 -- LavaFacil - Proyecto 3: Reportes para Toma de Decisiones del Dueño
 -- Contiene: 4 Procedimientos Almacenados (SP) con consultas detalladas,
 --           parámetros de filtrado y ejemplos de ejecución para SSMS, Excel y Power BI.

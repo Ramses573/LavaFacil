@@ -1,4 +1,4 @@
-USE [LavaFacil];
+﻿USE [LavaFacil];
 GO
 CREATE OR ALTER PROCEDURE dbo.app_EstadoInicial
 AS

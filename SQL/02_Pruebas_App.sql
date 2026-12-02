@@ -1,4 +1,4 @@
-USE LavaFacil;
+﻿USE LavaFacil;
 GO
 SET NOCOUNT ON;
 SET XACT_ABORT OFF;
