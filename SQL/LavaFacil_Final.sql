@@ -1387,7 +1387,7 @@ BEGIN
     SET XACT_ABORT ON;
     EXEC dbo.app_Autorizar @IdUsuario,1;
     UPDATE dbo.Promociones SET Activa=@Activa WHERE IdPromocion=@IdPromocion;
-    IF @@ROWCOUNT=0 THROW 50104,'La promociÃ³n no existe.',1;
+    IF @@ROWCOUNT=0 THROW 50104,'La promoción no existe.',1;
     SELECT @IdPromocion AS IdPromocion,@Activa AS Activa;
 END;
 
@@ -1405,9 +1405,9 @@ BEGIN
     SET XACT_ABORT ON;
     EXEC dbo.app_Autorizar @IdUsuario,1;
     IF @Estado NOT IN ('Pendiente','Programada','Recolectada','Cancelada')
-        THROW 50101,'El estado de la recolecciÃ³n no es vÃ¡lido.',1;
+        THROW 50101,'El estado de la recolección no es válido.',1;
     UPDATE dbo.Recolecciones SET Estado=@Estado WHERE IdRecoleccion=@IdRecoleccion;
-    IF @@ROWCOUNT=0 THROW 50104,'La recolecciÃ³n no existe.',1;
+    IF @@ROWCOUNT=0 THROW 50104,'La recolección no existe.',1;
     SELECT @IdRecoleccion AS IdRecoleccion,@Estado AS Estado;
 END;
 
@@ -2072,7 +2072,7 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM dbo.Empleados WHERE IdEmpleado=@IdEmpleado)
         THROW 50104,'El empleado no existe.',1;
     IF EXISTS(SELECT 1 FROM dbo.Usuarios WHERE IdEmpleado=@IdEmpleado)
-        THROW 50101,'El empleado tiene una cuenta de acceso. Elimina la cuenta o desactÃ­valo para conservar el historial.',1;
+        THROW 50101,'El empleado tiene una cuenta de acceso. Elimina la cuenta o desactívalo para conservar el historial.',1;
     DELETE dbo.Empleados WHERE IdEmpleado=@IdEmpleado;
     SELECT @IdEmpleado AS IdEmpleado;
 END;
@@ -2112,9 +2112,9 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM dbo.Pagos WHERE IdPago=@IdPago)
         THROW 50104,'El pago no existe.',1;
     IF EXISTS(SELECT 1 FROM dbo.CorreoEnvios WHERE IdPago=@IdPago)
-        THROW 50101,'El pago tiene comprobantes asociados. AnÃºlalo en lugar de eliminarlo.',1;
+        THROW 50101,'El pago tiene comprobantes asociados. Anúlalo en lugar de eliminarlo.',1;
     if EXISTS(SELECT 1 FROM dbo.Pagos WHERE IdPago=@IdPago AND EstadoPago='Pagado')
-        THROW 50101,'Un pago pagado no se elimina; anÃºlalo para conservar el historial.',1;
+        THROW 50101,'Un pago pagado no se elimina; anúlalo para conservar el historial.',1;
     DELETE dbo.Pagos WHERE IdPago=@IdPago;
     SELECT @IdPago AS IdPago;
 END;
@@ -2173,7 +2173,7 @@ BEGIN
     SET XACT_ABORT ON;
     EXEC dbo.app_Autorizar @IdUsuario,1;
     if NOT EXISTS(SELECT 1 FROM dbo.Promociones WHERE IdPromocion=@IdPromocion)
-        THROW 50104,'La promociÃ³n no existe.',1;
+        THROW 50104,'La promoción no existe.',1;
     DELETE dbo.Promociones WHERE IdPromocion=@IdPromocion;
     SELECT @IdPromocion AS IdPromocion;
 END;
@@ -2192,7 +2192,7 @@ BEGIN
     SET XACT_ABORT ON;
     EXEC dbo.app_Autorizar @IdUsuario,1;
     IF NOT EXISTS(SELECT 1 FROM dbo.Recolecciones WHERE IdRecoleccion=@IdRecoleccion)
-        THROW 50104,'La recolecciÃ³n no existe.',1;
+        THROW 50104,'La recolección no existe.',1;
     DELETE dbo.Recolecciones WHERE IdRecoleccion=@IdRecoleccion;
     SELECT @IdRecoleccion AS IdRecoleccion;
 END;
@@ -2214,9 +2214,9 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM dbo.Servicios WHERE IdServicio=@IdServicio)
         THROW 50104,'El servicio no existe.',1;
     IF EXISTS(SELECT 1 FROM dbo.DetallePedido WHERE IdServicio=@IdServicio)
-        THROW 50101,'El servicio aparece en pedidos anteriores. DesactÃ­valo para conservar el historial.',1;
+        THROW 50101,'El servicio aparece en pedidos anteriores. Desactívalo para conservar el historial.',1;
     IF EXISTS(SELECT 1 FROM dbo.Promociones WHERE IdServicio=@IdServicio)
-        THROW 50101,'El servicio tiene promociones asociadas. ElimÃ­nalas primero o desactiva el servicio.',1;
+        THROW 50101,'El servicio tiene promociones asociadas. Elimínalas primero o desactiva el servicio.',1;
     DELETE dbo.Servicios WHERE IdServicio=@IdServicio;
     SELECT @IdServicio AS IdServicio;
 END;
@@ -2366,7 +2366,7 @@ BEGIN
        OR NULLIF(LTRIM(RTRIM(@Email)),'') IS NULL OR @Cargo NOT IN ('Administrador','Empleado')
         THROW 50101,'Completa los datos y revisa el cargo del empleado.',1;
     IF EXISTS(SELECT 1 FROM dbo.Empleados WHERE Cedula=LTRIM(RTRIM(@Cedula)) AND (@IdEmpleado IS NULL OR IdEmpleado<>@IdEmpleado))
-        THROW 50101,'Ya existe un empleado con esa cÃ©dula.',1;
+        THROW 50101,'Ya existe un empleado con esa cédula.',1;
     IF EXISTS(SELECT 1 FROM dbo.Empleados WHERE Email=LTRIM(RTRIM(@Email)) AND (@IdEmpleado IS NULL OR IdEmpleado<>@IdEmpleado))
         THROW 50101,'Ya existe un empleado con ese correo.',1;
     IF @IdEmpleado IS NULL
@@ -2467,20 +2467,20 @@ BEGIN
     SET XACT_ABORT ON;
     EXEC dbo.app_ExigirAdministrador @IdUsuario;
     IF @IdPedido IS NULL OR NOT EXISTS(SELECT 1 FROM dbo.Pedidos WHERE IdPedido=@IdPedido)
-        THROW 50101,'Selecciona un pedido vÃ¡lido.',1;
+        THROW 50101,'Selecciona un pedido válido.',1;
     IF @Monto<=0 OR @Monto>(SELECT Total FROM dbo.Pedidos WHERE IdPedido=@IdPedido)
         THROW 50101,'El monto debe ser mayor que cero y no superar el total del pedido.',1;
     IF @MetodoPago NOT IN ('Efectivo','SINPE Movil')
-        THROW 50101,'El mÃ©todo de pago no es vÃ¡lido.',1;
+        THROW 50101,'El método de pago no es válido.',1;
     IF @EstadoPago NOT IN ('Pendiente','Pagado','Anulado')
-        THROW 50101,'El estado del pago no es vÃ¡lido.',1;
+        THROW 50101,'El estado del pago no es válido.',1;
     IF @IdPago IS NOT NULL
     BEGIN
         EXEC dbo.app_ActualizarPagoSeguro @IdUsuario,@IdPago,@IdPedido,@Monto,@MetodoPago,@EstadoPago,@Referencia;
         RETURN;
     END;
     -- Alta: se registra el pago y se delega en el procedimiento seguro para validar
-    -- el estado, encolar el comprobante y respetar la transiciÃ³n hacia 'Pagado'.
+    -- el estado, encolar el comprobante y respetar la transición hacia 'Pagado'.
     DECLARE @Nuevo INT;
     INSERT dbo.Pagos(IdPedido,Monto,MetodoPago,EstadoPago,Referencia)
     VALUES(@IdPedido,@Monto,@MetodoPago,'Pendiente',@Referencia);
@@ -2530,7 +2530,7 @@ BEGIN
     EXEC dbo.app_Autorizar @IdUsuario,1;
     IF NULLIF(LTRIM(RTRIM(@NombrePromocion)),'') IS NULL OR @PorcentajeDescuento<=0 OR @PorcentajeDescuento>100
        OR @FechaInicio IS NULL OR @FechaFin IS NULL OR @FechaFin<@FechaInicio
-        THROW 50101,'Revisa el nombre, el porcentaje y las fechas de la promociÃ³n.',1;
+        THROW 50101,'Revisa el nombre, el porcentaje y las fechas de la promoción.',1;
     IF @IdServicio IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.Servicios WHERE IdServicio=@IdServicio)
         THROW 50101,'El servicio indicado no existe.',1;
     IF @IdPromocion IS NULL
@@ -2544,7 +2544,7 @@ BEGIN
         UPDATE dbo.Promociones SET IdServicio=@IdServicio,NombrePromocion=LTRIM(RTRIM(@NombrePromocion)),Descripcion=@Descripcion,
             PorcentajeDescuento=@PorcentajeDescuento,FechaInicio=@FechaInicio,FechaFin=@FechaFin,Activa=@Activa
         WHERE IdPromocion=@IdPromocion;
-        IF @@ROWCOUNT=0 THROW 50104,'La promociÃ³n no existe.',1;
+        IF @@ROWCOUNT=0 THROW 50104,'La promoción no existe.',1;
     END;
     SELECT @IdPromocion AS IdPromocion;
 END;
@@ -2565,11 +2565,11 @@ BEGIN
     SET XACT_ABORT ON;
     EXEC dbo.app_Autorizar @IdUsuario,1;
     IF @IdPedido IS NULL OR NOT EXISTS(SELECT 1 FROM dbo.Pedidos WHERE IdPedido=@IdPedido)
-        THROW 50101,'Selecciona un pedido vÃ¡lido.',1;
+        THROW 50101,'Selecciona un pedido válido.',1;
     IF NULLIF(LTRIM(RTRIM(@Direccion)),'') IS NULL
-        THROW 50101,'La direcciÃ³n de recolecciÃ³n es obligatoria.',1;
+        THROW 50101,'La dirección de recolección es obligatoria.',1;
     IF @Estado NOT IN ('Pendiente','Programada','Recolectada','Cancelada')
-        THROW 50101,'El estado de la recolecciÃ³n no es vÃ¡lido.',1;
+        THROW 50101,'El estado de la recolección no es válido.',1;
     IF @FechaProgramada IS NULL THROW 50101,'Indica la fecha programada.',1;
     if @IdRecoleccion IS NULL
     BEGIN
@@ -2581,7 +2581,7 @@ BEGIN
     BEGIN
         UPDATE dbo.Recolecciones SET IdPedido=@IdPedido,Direccion=LTRIM(RTRIM(@Direccion)),FechaProgramada=@FechaProgramada,
             Estado=@Estado,Observaciones=@Observaciones WHERE IdRecoleccion=@IdRecoleccion;
-        IF @@ROWCOUNT=0 THROW 50104,'La recolecciÃ³n no existe.',1;
+        IF @@ROWCOUNT=0 THROW 50104,'La recolección no existe.',1;
     END;
     SELECT @IdRecoleccion AS IdRecoleccion;
 END;
@@ -2637,19 +2637,19 @@ BEGIN
     IF NULLIF(LTRIM(RTRIM(@NombreUsuario)),'') IS NULL OR @TipoUsuario NOT IN ('Cliente','Empleado','Administrador')
         THROW 50101,'Revisa el nombre de usuario y el rol.',1;
     IF @TipoUsuario='Cliente' AND (@IdCliente IS NULL OR @IdEmpleado IS NOT NULL)
-        THROW 50101,'Un cliente debe tener un cliente asociado y ningÃºn empleado.',1;
+        THROW 50101,'Un cliente debe tener un cliente asociado y ningún empleado.',1;
     IF @TipoUsuario<>'Cliente' AND (@IdEmpleado IS NULL OR @IdCliente IS NOT NULL)
-        THROW 50101,'Un empleado o administrador debe tener un empleado asociado y ningÃºn cliente.',1;
+        THROW 50101,'Un empleado o administrador debe tener un empleado asociado y ningún cliente.',1;
     IF @TipoUsuario='Cliente' AND NOT EXISTS(SELECT 1 FROM dbo.Clientes WHERE IdCliente=@IdCliente AND Activo=1)
-        THROW 50101,'El cliente no existe o estÃ¡ inactivo.',1;
+        THROW 50101,'El cliente no existe o está inactivo.',1;
     IF @TipoUsuario<>'Cliente' AND NOT EXISTS(SELECT 1 FROM dbo.Empleados WHERE IdEmpleado=@IdEmpleado AND Activo=1)
-        THROW 50101,'El empleado no existe o estÃ¡ inactivo.',1;
+        THROW 50101,'El empleado no existe o está inactivo.',1;
     IF EXISTS(SELECT 1 FROM dbo.Usuarios WHERE NombreUsuario=LTRIM(RTRIM(@NombreUsuario)) AND (@IdUsuarioObjetivo IS NULL OR IdUsuario<>@IdUsuarioObjetivo))
-        THROW 50101,'Ese nombre de usuario ya estÃ¡ en uso.',1;
+        THROW 50101,'Ese nombre de usuario ya está en uso.',1;
     IF @IdUsuarioObjetivo IS NULL AND @NuevoHash IS NULL
-        THROW 50101,'La contraseÃ±a inicial es obligatoria para una cuenta nueva.',1;
+        THROW 50101,'La contraseña inicial es obligatoria para una cuenta nueva.',1;
     if @NuevoHash IS NOT NULL AND (LEFT(@NuevoHash,14)<>'PBKDF2-SHA256$' OR DATALENGTH(@NuevoHash)>250)
-        THROW 50101,'No se pudo preparar la contraseÃ±a para guardarla.',1;
+        THROW 50101,'No se pudo preparar la contraseña para guardarla.',1;
     IF @IdUsuarioObjetivo=@IdUsuario AND (@Activo=0 OR @TipoUsuario<>'Administrador')
         THROW 50101,'No puedes desactivar tu cuenta ni quitarte el rol de administrador.',1;
     IF @IdUsuarioObjetivo IS NOT NULL AND @Activo=0

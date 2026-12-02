@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 -- LavaFacil · 07_Activacion_Y_Borrado.sql
 -- Migración idempotente:
 --   1. Activación obligatoria por correo para clientes autoregistrados.
