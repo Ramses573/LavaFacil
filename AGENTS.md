@@ -7,7 +7,6 @@
 - `dotnet ef database update` – apply EF Core migrations.
 - `dotnet test` – run unit/integration tests (if present).
 - `git commit` + `git push` – after every finished change, always commit **and** push to `origin/Ramses` (working branch).
-- `.\sync-branches.ps1` – script to promote: `Ramses → dev → main` (see below).
 
 ## Style & Architecture
 - Follow **Clean Architecture**: Controllers → Services → Repositories.
@@ -32,12 +31,9 @@
 
 ## Git Branching Workflow
 - **Ramses** (working) → `git commit` + `git push origin Ramses`
-- **Promote**: `.\sync-branches.ps1 [Ramses|dev|main|all]`
-  - `Ramses` – solo push a tu rama
-  - `dev` – Ramses → dev
-  - `main` – dev → main
-  - `all` – Ramses → dev → main (completo)
-- `.\sync-branches.ps1 all -NoPush` – dry-run local
+- **Promote to dev**: `git push origin Ramses:dev`
+- **Promote to main** (solo si compila y las pruebas pasan): `git checkout main && git pull && git merge --no-ff dev && git push origin main`
+- No hay script de promoción; se usan los comandos de arriba.
 
 ## Security Checklist (run before committing)
 - [ ] No secrets in source (`.env`, `secrets.json` are .gitignore).
