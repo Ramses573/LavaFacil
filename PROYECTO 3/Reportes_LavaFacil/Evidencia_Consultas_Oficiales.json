@@ -1,6 +1,6 @@
 {
     "archivo":  "Evidencia_Consultas_Oficiales.json",
-    "generado":  "2026-12-02 00:41",
+    "generado":  "2026-12-02 01:36",
     "servidor":  "DESKTOP-EEOH9C5\\SQLEXPRESS",
     "base":  "LavaFacil",
     "origenDatos":  "Respaldo oficial del proyecto (PROYECTO 3/LAVA_FACIL.bak) restaurado",
@@ -25,7 +25,7 @@
     "ventasPorServicio":  [
                               {
                                   "IdServicio":  2002,
-                                  "Servicio":  "Lavado de edredón",
+                                  "Servicio":  "Lavado de Edredón King Size",
                                   "Categoria":  "Unidad",
                                   "PrecioUnitario":  6500,
                                   "TotalCantidadVendida":  1,
@@ -34,7 +34,7 @@
                               },
                               {
                                   "IdServicio":  2003,
-                                  "Servicio":  "Lavado de uniformes",
+                                  "Servicio":  "Lavado de Uniformes Industriales",
                                   "Categoria":  "Uniforme",
                                   "PrecioUnitario":  3000,
                                   "TotalCantidadVendida":  2,
@@ -43,7 +43,7 @@
                               },
                               {
                                   "IdServicio":  6,
-                                  "Servicio":  "Edredones demo 3",
+                                  "Servicio":  "Lavado de Edredón Matrimonial",
                                   "Categoria":  "Unidad",
                                   "PrecioUnitario":  6000,
                                   "TotalCantidadVendida":  1,
@@ -52,7 +52,7 @@
                               },
                               {
                                   "IdServicio":  2001,
-                                  "Servicio":  "Lavado estándar",
+                                  "Servicio":  "Lavado Estándar Premium",
                                   "Categoria":  "Kilogramo",
                                   "PrecioUnitario":  1800,
                                   "TotalCantidadVendida":  2,
@@ -61,7 +61,7 @@
                               },
                               {
                                   "IdServicio":  5,
-                                  "Servicio":  "Uniformes deportivos",
+                                  "Servicio":  "Lavado de Uniformes Deportivos",
                                   "Categoria":  "Uniforme",
                                   "PrecioUnitario":  2500,
                                   "TotalCantidadVendida":  1,
@@ -70,7 +70,7 @@
                               },
                               {
                                   "IdServicio":  4,
-                                  "Servicio":  "Lavado, secado y doblado",
+                                  "Servicio":  "Lavado, Secado y Doblado",
                                   "Categoria":  "Kilogramo",
                                   "PrecioUnitario":  1500,
                                   "TotalCantidadVendida":  1,
@@ -81,10 +81,10 @@
     "topClientes":  [
                         {
                             "IdCliente":  2002,
-                            "Cedula":  "DEMO-P2-C002",
-                            "NombreCompleto":  "Luis Solano Rojas",
-                            "Telefono":  "70000002",
-                            "Email":  "luis.p2@example.test",
+                            "Cedula":  "3-0521-0432",
+                            "NombreCompleto":  "Luis Fernando Solano Rojas",
+                            "Telefono":  "71098765",
+                            "Email":  "lsolano.rojas@yahoo.com",
                             "Activo":  true,
                             "TotalPedidosRealizados":  1,
                             "MontoTotalGastado":  6500,
@@ -92,10 +92,10 @@
                         },
                         {
                             "IdCliente":  2003,
-                            "Cedula":  "DEMO-P2-C003",
-                            "NombreCompleto":  "María Castro Díaz",
-                            "Telefono":  "70000003",
-                            "Email":  "maria.p2@example.test",
+                            "Cedula":  "1-1543-0210",
+                            "NombreCompleto":  "Sofía Elena Gutiérrez López",
+                            "Telefono":  "89345678",
+                            "Email":  "sgutierrez.lopez@gmail.com",
                             "Activo":  true,
                             "TotalPedidosRealizados":  1,
                             "MontoTotalGastado":  6000,
@@ -103,10 +103,10 @@
                         },
                         {
                             "IdCliente":  1009,
-                            "Cedula":  "DEMO-CLIENTE-3",
-                            "NombreCompleto":  "Cliente Demo 3 Datos Ficticios",
-                            "Telefono":  "00000000",
-                            "Email":  "cliente.demo.3@example.test",
+                            "Cedula":  "3-0412-0789",
+                            "NombreCompleto":  "Carlos Eduardo Araya Brenes",
+                            "Telefono":  "87029012",
+                            "Email":  "caraya.brenes@outlook.com",
                             "Activo":  true,
                             "TotalPedidosRealizados":  1,
                             "MontoTotalGastado":  6000,
@@ -114,10 +114,10 @@
                         },
                         {
                             "IdCliente":  2001,
-                            "Cedula":  "DEMO-P2-C001",
-                            "NombreCompleto":  "Ana Vargas Mora",
-                            "Telefono":  "70000001",
-                            "Email":  "ana.p2@example.test",
+                            "Cedula":  "1-0987-0654",
+                            "NombreCompleto":  "Ana Patricia Vargas Mora",
+                            "Telefono":  "70123456",
+                            "Email":  "ana.vargas@gmail.com",
                             "Activo":  true,
                             "TotalPedidosRealizados":  1,
                             "MontoTotalGastado":  3600,
@@ -125,10 +125,10 @@
                         },
                         {
                             "IdCliente":  1008,
-                            "Cedula":  "DEMO-CLIENTE-2",
-                            "NombreCompleto":  "Cliente Demo 2 Datos Ficticios",
-                            "Telefono":  "00000000",
-                            "Email":  "cliente.demo.2@example.test",
+                            "Cedula":  "2-0654-0890",
+                            "NombreCompleto":  "María Fernanda Castro Solís",
+                            "Telefono":  "83115678",
+                            "Email":  "mf.castro@hotmail.com",
                             "Activo":  true,
                             "TotalPedidosRealizados":  1,
                             "MontoTotalGastado":  2500,
@@ -136,10 +136,10 @@
                         },
                         {
                             "IdCliente":  1007,
-                            "Cedula":  "DEMO-CLIENTE-1",
-                            "NombreCompleto":  "Cliente Demo 1 Datos Ficticios",
-                            "Telefono":  "00000000",
-                            "Email":  "cliente.demo.1@example.test",
+                            "Cedula":  "1-1234-0567",
+                            "NombreCompleto":  "Juan Carlos Morales Fonseca",
+                            "Telefono":  "88451234",
+                            "Email":  "jmorales.fonseca@gmail.com",
                             "Activo":  true,
                             "TotalPedidosRealizados":  1,
                             "MontoTotalGastado":  1500,
@@ -175,7 +175,7 @@
     "inventario":  [
                        {
                            "IdInventario":  1,
-                           "Insumo":  "Detergente demo",
+                           "Insumo":  "Detergente Líquido Industrial Ariel",
                            "StockActual":  10,
                            "UnidadMedida":  "Litro",
                            "StockMinimo":  2,
@@ -184,7 +184,7 @@
                        },
                        {
                            "IdInventario":  2,
-                           "Insumo":  "Suavizante demo",
+                           "Insumo":  "Suavizante Concentrado Downy",
                            "StockActual":  10,
                            "UnidadMedida":  "Litro",
                            "StockMinimo":  2,
@@ -193,7 +193,7 @@
                        },
                        {
                            "IdInventario":  3,
-                           "Insumo":  "Bolsas demo 3",
+                           "Insumo":  "Bolsas Plásticas de Empaque Sanitario",
                            "StockActual":  10,
                            "UnidadMedida":  "Unidad",
                            "StockMinimo":  2,
@@ -202,7 +202,7 @@
                        },
                        {
                            "IdInventario":  2002,
-                           "Insumo":  "Suavizante",
+                           "Insumo":  "Suavizante Hipoalergénico Suavitel",
                            "StockActual":  18,
                            "UnidadMedida":  "Litro",
                            "StockMinimo":  4,
@@ -211,7 +211,7 @@
                        },
                        {
                            "IdInventario":  2001,
-                           "Insumo":  "Detergente líquido",
+                           "Insumo":  "Detergente Multienzimático Ropa Color",
                            "StockActual":  25,
                            "UnidadMedida":  "Litro",
                            "StockMinimo":  5,
@@ -220,7 +220,7 @@
                        },
                        {
                            "IdInventario":  2003,
-                           "Insumo":  "Bolsas transparentes",
+                           "Insumo":  "Bolsas de Gran Tamaño para Edredón",
                            "StockActual":  150,
                            "UnidadMedida":  "Unidad",
                            "StockMinimo":  30,
