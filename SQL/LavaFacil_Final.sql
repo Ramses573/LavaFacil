@@ -1,8 +1,8 @@
 ﻿-- ============================================================================
 --  LavaFacil - Script completo: estructura + datos + programacion
---  Generado desde la base [LavaFacil] en [127.0.0.1,1433] el 2026-11-28 12:44.
+--  Generado desde la base [LavaFacil] en [127.0.0.1,1433] el 2026-12-02 06:53.
 --  Contenido: 14 tablas, 0 vistas, 0 funciones,
---             106 procedimientos almacenados y triggers.
+--             110 procedimientos almacenados y triggers.
 --
 --  USO
 --    1. Abrir SSMS y activar Consulta > Modo SQLCMD.
@@ -656,13 +656,13 @@ GO
 -- ---- dbo.Usuarios: 7 fila(s) ----
 --      Clave y ClaveHash se normalizan: clave de demostracion para todas las cuentas.
 SET IDENTITY_INSERT [dbo].[Usuarios] ON 
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1116, N'RENZO2024', N'REEMPLAZAR_CLAVE_88f526ab74044bcea7992e29e4eb3cf4', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-07T01:36:19.623' AS DateTime), N'PBKDF2-SHA256$210000$d8eFoHtxQLq+OCL+KtQZxw==$Jiif+mO361W8hS8L/YW84qLUojckSQLOfOMmCXlJdak=', N'jm0760195@gmail.com', CAST(N'2026-11-07T07:37:51.000' AS DateTime2), 0, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1117, N'MOISO2002', N'REEMPLAZAR_CLAVE_6b5a16de1b8f47dbb9acbd7b3100bea0', N'Cliente', 3099, NULL, 0, CAST(N'2026-11-07T02:00:25.997' AS DateTime), N'PBKDF2-SHA256$210000$JEcOPqmdFjzwfPXOYlac/A==$eLYuqRP99ckXFUEVcZ/xP/RbofLCZmWxrchL2voSBO0=', NULL, NULL, 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2001, N'cliente_p2_01', N'REEMPLAZAR_CLAVE_83824273f9184f7f9eafbfe82f1c4190', N'Cliente', 2001, NULL, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$pwnzq4bTf+yjKTvXfCzZmw==$11VraqeLtyqxOvEeH/T8M3ZTNjIP8sAFEdnaODhhkcY=', NULL, NULL, 0, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2002, N'empleado_p2_01', N'REEMPLAZAR_CLAVE_6d57dd8289e04d8685495cb1b97604be', N'Empleado', NULL, 2001, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$IOBE3Bpc1wHQB/6rkIi/eg==$ZPLjaddg1qNceij4ICgqpRDQ6BTbMu6XyDjlPIRl0Iw=', NULL, NULL, 0, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2003, N'admin_p2_01', N'REEMPLAZAR_CLAVE_8ae6b85addbb4ed58bc68d47407ff79d', N'Administrador', NULL, 2003, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$HfhSFLGD+eJwAm/FkaJo7w==$kvB6EdsuY01G9QcssIPeZESBK4821Z8Q7AWmGuKwvSk=', NULL, NULL, 0, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2121, N'ramses.aguilar', N'REEMPLAZAR_CLAVE_59afbad9af5c4a518a13656a7f4dd6e1', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-25T00:54:44.787' AS DateTime), N'PBKDF2-SHA256$210000$1nbZCQ/H2NSaA7tG/PoPzQ==$XY2cFvNqI04276E2X3IhYdw4n/pXeMWBEr4LfI/DGdw=', NULL, NULL, 0, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2126, N'usuario_postman_demo', N'REEMPLAZAR_CLAVE_3df5ce19937544d3a23f9c84c5f19836', N'Empleado', NULL, 2001, 1, CAST(N'2026-11-25T07:50:01.743' AS DateTime), N'PBKDF2-SHA256$210000$ezpiKdWtGMtEXZSqEa29pQ==$uEh6d5mayVp601oHuL5b/HJuslWHe5BtLDD6qeTFJ1E=', NULL, NULL, 0, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1116, N'RENZO2024', N'REEMPLAZAR_CLAVE_3ca30a1db97847f08c833c12dafa603c', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-07T01:36:19.623' AS DateTime), N'PBKDF2-SHA256$210000$HzOGe6grniCcyyHMIkFkiw==$2ckaFo4JVPaV4a0vxX2AyaKqCQXLuevCSACBUVu83gk=', N'jm0760195@gmail.com', CAST(N'2026-11-07T07:37:51.000' AS DateTime2), 0, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1117, N'MOISO2002', N'REEMPLAZAR_CLAVE_578f3e4dcb8241a085f8780d3c64924d', N'Cliente', 3099, NULL, 0, CAST(N'2026-11-07T02:00:25.997' AS DateTime), N'PBKDF2-SHA256$210000$u6mUx8P6yvTgLPU1nJBTJg==$F66uKz7Y70k8uu4rxGSLfxcKkMTyeDUGxwK3Nj4N00I=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2001, N'cliente_p2_01', N'REEMPLAZAR_CLAVE_cf53a603d423468abdd6c997a44b161f', N'Cliente', 2001, NULL, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$YhDOsPHF9N1zdtTcZ+LDqw==$ltM7y1AxpHDED6HyT6RaeWmuiXuSnrHTI3qyp7Nlv7o=', NULL, NULL, 0, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2002, N'empleado_p2_01', N'REEMPLAZAR_CLAVE_3fea67593125411d86048610a0ffb946', N'Empleado', NULL, 2001, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$gCiAJqFXDZr5RoALbsVjGg==$eNFKPBH68l7dgmFlcJE6uUVtrTxvTpTqrhTKwaB5X4k=', NULL, NULL, 0, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2003, N'admin_p2_01', N'REEMPLAZAR_CLAVE_b9f39c115d94464b860247894be5c88f', N'Administrador', NULL, 2003, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$sOEoOVGYNSlKRKvYvxG1+Q==$oCpXjxlMq6a+z1aWThGR5atvl5Kqnx07WwLhrPEZem0=', NULL, NULL, 0, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2121, N'ramses.aguilar', N'REEMPLAZAR_CLAVE_53f9712511ce4d909e1454eb53365729', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-25T00:54:44.787' AS DateTime), N'PBKDF2-SHA256$210000$9NjJDLttJgPnOVrbTp6ibA==$Q+3CH/CK4DHAR7sNPRMtmBzhwVFOrpjTD3FEN0DGGlw=', NULL, NULL, 0, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2126, N'usuario_postman_demo', N'REEMPLAZAR_CLAVE_67e39b1cb8944d76a82dd3bf8dccc4d2', N'Empleado', NULL, 2001, 1, CAST(N'2026-11-25T07:50:01.743' AS DateTime), N'PBKDF2-SHA256$210000$E3F/mnFMQ2Pfh35SWdnNXQ==$OBc4s+/BkAlqT9Nlgop7Zfx43giHV7TlqTNpn04IOME=', NULL, NULL, 0, 0)
 SET IDENTITY_INSERT [dbo].[Usuarios] OFF
 GO
 
@@ -3763,6 +3763,148 @@ BEGIN
     );
 
 END;
+
+GO
+
+-- ---- dbo.SP_Reporte_InventarioStock ----
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_Reporte_InventarioStock]
+    @UmbralAlerta INT = 10
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @UmbralAlerta = ISNULL(@UmbralAlerta, 10);
+
+    SELECT 
+        i.IdInventario,
+        i.NombreProducto AS Insumo,
+        i.Cantidad AS StockActual,
+        i.UnidadMedida,
+        i.CantidadMinima AS StockMinimo,
+        i.FechaActualizacion,
+        CASE 
+            WHEN i.Cantidad <= @UmbralAlerta THEN 'ALERTA: STOCK BAJO'
+            ELSE 'ÓPTIMO'
+        END AS EstadoStock
+    FROM dbo.Inventario i
+    ORDER BY i.Cantidad ASC;
+END
+
+GO
+
+-- ---- dbo.SP_Reporte_RendimientoPedidos ----
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_Reporte_RendimientoPedidos]
+    @FechaInicio DATETIME = NULL,
+    @FechaFin DATETIME = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
+    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+
+    SELECT 
+        p.Estado,
+        COUNT(p.IdPedido) AS CantidadPedidos,
+        ISNULL(SUM(p.Total), 0.00) AS ValorTotalPedidos,
+        ISNULL(AVG(p.Total), 0.00) AS PromedioValorPedido,
+        MIN(p.FechaPedido) AS PrimerPedidoEnRango,
+        MAX(p.FechaPedido) AS UltimoPedidoEnRango
+    FROM dbo.Pedidos p
+    WHERE p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    GROUP BY p.Estado
+    ORDER BY CantidadPedidos DESC;
+END
+
+GO
+
+-- ---- dbo.SP_Reporte_TopClientes ----
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_Reporte_TopClientes]
+    @TopN INT = 10,
+    @FechaInicio DATETIME = NULL,
+    @FechaFin DATETIME = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @TopN = ISNULL(@TopN, 10);
+    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
+    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+
+    SELECT TOP (@TopN)
+        c.IdCliente,
+        c.Cedula,
+        CONCAT(c.Nombre, ' ', c.Apellidos) AS NombreCompleto,
+        c.Telefono,
+        c.Email,
+        c.Activo,
+        COUNT(p.IdPedido) AS TotalPedidosRealizados,
+        ISNULL(SUM(p.Total), 0.00) AS MontoTotalGastado,
+        MAX(p.FechaPedido) AS FechaUltimoPedido
+    FROM dbo.Clientes c
+    INNER JOIN dbo.Pedidos p ON c.IdCliente = p.IdCliente
+    WHERE p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    GROUP BY 
+        c.IdCliente, 
+        c.Cedula, 
+        c.Nombre, 
+        c.Apellidos, 
+        c.Telefono, 
+        c.Email, 
+        c.Activo
+    ORDER BY 
+        MontoTotalGastado DESC, TotalPedidosRealizados DESC;
+END
+
+GO
+
+-- ---- dbo.SP_Reporte_VentasPorServicio ----
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_Reporte_VentasPorServicio]
+    @FechaInicio DATETIME = NULL,
+    @FechaFin DATETIME = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
+    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+
+    SELECT 
+        s.IdServicio,
+        s.NombreServicio AS Servicio,
+        s.TipoCobro AS Categoria,
+        s.PrecioBase AS PrecioUnitario,
+        ISNULL(SUM(dp.Cantidad), 0) AS TotalCantidadVendida,
+        ISNULL(SUM(dp.Subtotal), 0) AS IngresoTotalGenerado,
+        COUNT(DISTINCT p.IdPedido) AS TotalPedidosDistintos
+    FROM dbo.Servicios s
+    LEFT JOIN dbo.DetallePedido dp ON s.IdServicio = dp.IdServicio
+    LEFT JOIN dbo.Pedidos p ON dp.IdPedido = p.IdPedido 
+        AND p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    GROUP BY 
+        s.IdServicio, 
+        s.NombreServicio, 
+        s.TipoCobro, 
+        s.PrecioBase
+    ORDER BY 
+        IngresoTotalGenerado DESC, TotalCantidadVendida DESC;
+END
 
 GO
 
