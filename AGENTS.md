@@ -6,7 +6,7 @@
 - `dotnet run --project LavaFacil.Web` – start the web API (exposes REST + GraphQL).
 - `dotnet ef database update` – apply EF Core migrations.
 - `dotnet test` – run unit/integration tests (if present).
-- `git commit` + `git push` – after every finished change, always commit **and** push to `origin/main` (user preference).
+- `git commit` + `git push` – after every finished change, always commit **and** push to `origin/Ramses` (working branch).
 
 ## Style & Architecture
 - **Arquitectura real:** SPA estática (`wwwroot/`) → minimal API (`*Routes.cs`) → `Database.Call(proc)` → procedimientos almacenados. No hay controllers, services ni repositories: no los introduzcas sin necesidad.
@@ -31,8 +31,9 @@
 6. **Test** – `dotnet test` (optional).
 
 ## Git Branching Workflow
-- **`main` es la rama de entrega**: todo cambio terminado se commitea y se pushea a `origin/main`.
-- Ramas históricas (`Ramses`, `dev`, `RACHEL`, `feature/reportes-powerbi`) quedaron fusionadas en `main`; no se trabaja en ellas.
+- **Ramses** (working) → `git commit` + `git push origin Ramses`
+- **Promote to dev**: `git push origin Ramses:dev`
+- **Promote to main** (solo si compila y las pruebas pasan): `git checkout main && git pull && git merge --no-ff dev && git push origin main`
 - No hay script de promoción: se usan los comandos de arriba.
 
 ## Security Checklist (run before committing)
