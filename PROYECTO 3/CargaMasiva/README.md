@@ -15,8 +15,8 @@ cd PROYECTO 3\CargaMasiva
 
 ## Requisitos
 - `bcp.exe` en PATH (instalado con SQL Server Client Tools / SSMS)
-- Acceso a la instancia `DESKTOP-EEOH9C5\SQLEXPRESS` con autenticación Windows
-- Base de datos `LavaFacil` ya creada (estructura desde `LavaFacil_Actualizado.sql`)
+- Acceso a la instancia `madrenzo.tail8f3798.ts.net,1433` con autenticación SQL (`ramses_proyecto`)
+- Base de datos `LavaFacil` ya creada (estructura desde `SQL/LavaFacil_Final.sql`)
 
 ## Qué carga (orden de dependencias)
 1. Servicios (padre de DetallePedido, Promociones)
