@@ -9,10 +9,11 @@
 - `git commit` + `git push` – after every finished change, always commit **and** push to `origin/main` (user preference).
 
 ## Style & Architecture
-- Follow **Clean Architecture**: Controllers → Services → Repositories.
+- **Arquitectura real:** SPA estática (`wwwroot/`) → minimal API (`*Routes.cs`) → `Database.Call(proc)` → procedimientos almacenados. No hay controllers, services ni repositories: no los introduzcas sin necesidad.
+- **La lógica de negocio vive en SQL Server** (`app_*`); la autorización se valida dentro de cada SP (`app_Autorizar`, `app_ExigirAdministrador`). El código C# es passthrough delgado.
+- **Contratos tipados** solo donde la interfaz los consume (ej. `ReporteDtos.cs`); respeta los nombres de columna con `JsonPropertyName`.
 - Use **Dependency Injection** for all services.
 - All configuration via **IOptions** bound to `appsettings.*.json` and environment variables.
-- No business logic in Controllers; keep them thin.
 - Write **async** code for I/O operations.
 - Prefix private fields with `_` and use PascalCase for public members.
 

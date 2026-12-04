@@ -23,21 +23,22 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
-    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+    -- @FechaFin es inclusiva por día: se normaliza a un límite exclusivo del día siguiente.
+    SET @FechaInicio = CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaInicio, '2025-01-01')));
+    SET @FechaFin    = DATEADD(DAY, 1, CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaFin, GETDATE()))));
 
     SELECT 
         s.IdServicio,
         s.NombreServicio AS Servicio,
         s.TipoCobro AS Categoria,
         s.PrecioBase AS PrecioUnitario,
-        ISNULL(SUM(dp.Cantidad), 0) AS TotalCantidadVendida,
-        ISNULL(SUM(dp.Subtotal), 0) AS IngresoTotalGenerado,
+        ISNULL(SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Cantidad ELSE 0 END), 0) AS TotalCantidadVendida,
+        ISNULL(SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Subtotal ELSE 0 END), 0) AS IngresoTotalGenerado,
         COUNT(DISTINCT p.IdPedido) AS TotalPedidosDistintos
     FROM dbo.Servicios s
     LEFT JOIN dbo.DetallePedido dp ON s.IdServicio = dp.IdServicio
     LEFT JOIN dbo.Pedidos p ON dp.IdPedido = p.IdPedido 
-        AND p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+        AND p.FechaPedido >= @FechaInicio AND p.FechaPedido < @FechaFin
     GROUP BY 
         s.IdServicio, 
         s.NombreServicio, 
@@ -67,8 +68,9 @@ BEGIN
     SET NOCOUNT ON;
 
     SET @TopN = ISNULL(@TopN, 10);
-    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
-    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+    -- @FechaFin es inclusiva por día: se normaliza a un límite exclusivo del día siguiente.
+    SET @FechaInicio = CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaInicio, '2025-01-01')));
+    SET @FechaFin    = DATEADD(DAY, 1, CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaFin, GETDATE()))));
 
     SELECT TOP (@TopN)
         c.IdCliente,
@@ -82,7 +84,7 @@ BEGIN
         MAX(p.FechaPedido) AS FechaUltimoPedido
     FROM dbo.Clientes c
     INNER JOIN dbo.Pedidos p ON c.IdCliente = p.IdCliente
-    WHERE p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    WHERE p.FechaPedido >= @FechaInicio AND p.FechaPedido < @FechaFin
     GROUP BY 
         c.IdCliente, 
         c.Cedula, 
@@ -112,8 +114,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
-    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+    -- @FechaFin es inclusiva por día: se normaliza a un límite exclusivo del día siguiente.
+    SET @FechaInicio = CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaInicio, '2025-01-01')));
+    SET @FechaFin    = DATEADD(DAY, 1, CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaFin, GETDATE()))));
 
     SELECT 
         p.Estado,
@@ -123,7 +126,7 @@ BEGIN
         MIN(p.FechaPedido) AS PrimerPedidoEnRango,
         MAX(p.FechaPedido) AS UltimoPedidoEnRango
     FROM dbo.Pedidos p
-    WHERE p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    WHERE p.FechaPedido >= @FechaInicio AND p.FechaPedido < @FechaFin
     GROUP BY p.Estado
     ORDER BY CantidadPedidos DESC;
 END

@@ -1,6 +1,6 @@
 ﻿-- ============================================================================
 --  LavaFacil - Script completo: estructura + datos + programacion
---  Generado desde la base [LavaFacil] en [127.0.0.1,1433] el 2026-12-02 06:57.
+--  Generado desde la base [LavaFacil] en [127.0.0.1,1433] el 2026-12-04 16:40.
 --  Contenido: 14 tablas, 0 vistas, 0 funciones,
 --             110 procedimientos almacenados y triggers.
 --
@@ -100,6 +100,14 @@ CREATE TABLE [dbo].[CorreoEnvios](
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 
 SET ANSI_PADDING OFF
+CREATE NONCLUSTERED INDEX [IX_CorreoEnvios_IdPago] ON [dbo].[CorreoEnvios]
+(
+	[IdPago] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_CorreoEnvios_IdPedido] ON [dbo].[CorreoEnvios]
+(
+	[IdPedido] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 CREATE NONCLUSTERED INDEX [IX_CorreoEnvios_Lease] ON [dbo].[CorreoEnvios]
 (
 	[ProcesandoHasta] ASC
@@ -140,6 +148,14 @@ CREATE TABLE [dbo].[DetallePedido](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+CREATE NONCLUSTERED INDEX [IX_DetallePedido_IdPedido] ON [dbo].[DetallePedido]
+(
+	[IdPedido] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_DetallePedido_IdServicio] ON [dbo].[DetallePedido]
+(
+	[IdServicio] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ALTER TABLE [dbo].[DetallePedido] ADD  CONSTRAINT [DF_DetallePedido_MontoAdicional]  DEFAULT ((0)) FOR [MontoAdicional]
 ALTER TABLE [dbo].[DetallePedido]  WITH CHECK ADD  CONSTRAINT [CK_DetallePedido_Cantidad] CHECK  (([Cantidad]>(0)))
 ALTER TABLE [dbo].[DetallePedido] CHECK CONSTRAINT [CK_DetallePedido_Cantidad]
@@ -278,6 +294,10 @@ CREATE TABLE [dbo].[Pagos](
 ) ON [PRIMARY]
 
 SET ANSI_PADDING OFF
+CREATE NONCLUSTERED INDEX [IX_Pagos_IdPedido] ON [dbo].[Pagos]
+(
+	[IdPedido] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ALTER TABLE [dbo].[Pagos] ADD  CONSTRAINT [DF_Pagos_FechaPago]  DEFAULT (getdate()) FOR [FechaPago]
 ALTER TABLE [dbo].[Pagos] ADD  CONSTRAINT [DF_Pagos_Estado]  DEFAULT ('Pendiente') FOR [EstadoPago]
 ALTER TABLE [dbo].[Pagos]  WITH CHECK ADD  CONSTRAINT [CK_Pagos_Estado] CHECK  (([EstadoPago]='Anulado' OR [EstadoPago]='Pagado' OR [EstadoPago]='Pendiente'))
@@ -309,6 +329,21 @@ CREATE TABLE [dbo].[Pedidos](
 ) ON [PRIMARY]
 
 SET ANSI_PADDING OFF
+SET ANSI_PADDING ON
+
+CREATE NONCLUSTERED INDEX [IX_Pedidos_Estado] ON [dbo].[Pedidos]
+(
+	[Estado] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pedidos_FechaPedido] ON [dbo].[Pedidos]
+(
+	[FechaPedido] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pedidos_IdCliente_FechaPedido] ON [dbo].[Pedidos]
+(
+	[IdCliente] ASC,
+	[FechaPedido] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ALTER TABLE [dbo].[Pedidos] ADD  CONSTRAINT [DF_Pedidos_FechaPedido]  DEFAULT (getdate()) FOR [FechaPedido]
 ALTER TABLE [dbo].[Pedidos] ADD  CONSTRAINT [DF_Pedidos_Estado]  DEFAULT ('Pendiente') FOR [Estado]
 ALTER TABLE [dbo].[Pedidos] ADD  CONSTRAINT [DF_Pedidos_Total]  DEFAULT ((0)) FOR [Total]
@@ -363,6 +398,10 @@ CREATE TABLE [dbo].[Promociones](
 ) ON [PRIMARY]
 
 SET ANSI_PADDING OFF
+CREATE NONCLUSTERED INDEX [IX_Promociones_IdServicio] ON [dbo].[Promociones]
+(
+	[IdServicio] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ALTER TABLE [dbo].[Promociones] ADD  CONSTRAINT [DF_Promociones_Activa]  DEFAULT ((1)) FOR [Activa]
 ALTER TABLE [dbo].[Promociones]  WITH CHECK ADD  CONSTRAINT [CK_Promociones_Descuento] CHECK  (([PorcentajeDescuento]>(0) AND [PorcentajeDescuento]<=(100)))
 ALTER TABLE [dbo].[Promociones] CHECK CONSTRAINT [CK_Promociones_Descuento]
@@ -390,6 +429,10 @@ CREATE TABLE [dbo].[Recolecciones](
 ) ON [PRIMARY]
 
 SET ANSI_PADDING OFF
+CREATE NONCLUSTERED INDEX [IX_Recolecciones_IdPedido] ON [dbo].[Recolecciones]
+(
+	[IdPedido] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ALTER TABLE [dbo].[Recolecciones] ADD  CONSTRAINT [DF_Recolecciones_Estado]  DEFAULT ('Pendiente') FOR [Estado]
 ALTER TABLE [dbo].[Recolecciones]  WITH CHECK ADD  CONSTRAINT [CK_Recolecciones_Estado] CHECK  (([Estado]='Cancelada' OR [Estado]='Recolectada' OR [Estado]='Programada' OR [Estado]='Pendiente'))
 ALTER TABLE [dbo].[Recolecciones] CHECK CONSTRAINT [CK_Recolecciones_Estado]
@@ -508,6 +551,14 @@ CREATE TABLE [dbo].[Usuarios](
 ) ON [PRIMARY]
 
 SET ANSI_PADDING OFF
+CREATE NONCLUSTERED INDEX [IX_Usuarios_IdCliente] ON [dbo].[Usuarios]
+(
+	[IdCliente] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Usuarios_IdEmpleado] ON [dbo].[Usuarios]
+(
+	[IdEmpleado] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ALTER TABLE [dbo].[Usuarios] ADD  CONSTRAINT [DF_Usuarios_Activo]  DEFAULT ((1)) FOR [Activo]
 ALTER TABLE [dbo].[Usuarios] ADD  CONSTRAINT [DF_Usuarios_FechaCreacion]  DEFAULT (getdate()) FOR [FechaCreacion]
 ALTER TABLE [dbo].[Usuarios] ADD  CONSTRAINT [DF_Usuarios_ClaveVersion]  DEFAULT ((0)) FOR [ClaveVersion]
@@ -656,13 +707,13 @@ GO
 -- ---- dbo.Usuarios: 7 fila(s) ----
 --      Clave y ClaveHash se normalizan: clave de demostracion para todas las cuentas.
 SET IDENTITY_INSERT [dbo].[Usuarios] ON 
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1116, N'RENZO2024', N'REEMPLAZAR_CLAVE_878cd80922cc4374a36c2a4e616c6605', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-07T01:36:19.623' AS DateTime), N'PBKDF2-SHA256$210000$SCyvFygbIVBuHJ2qIw/FeA==$0OUcr+bcigWd5v3HN0xtBMdKQ+WR3pTg2/uY5frfDV4=', N'jm0760195@gmail.com', CAST(N'2026-11-07T07:37:51.000' AS DateTime2), 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1117, N'MOISO2002', N'REEMPLAZAR_CLAVE_6a0cb976149d4714ade66946996ee73f', N'Cliente', 3099, NULL, 0, CAST(N'2026-11-07T02:00:25.997' AS DateTime), N'PBKDF2-SHA256$210000$Izc9d4HEtVK3OPIAGsEjpw==$hX+hm6NmYgnwZRAZuE6dgrdkRt319nV/sZ5tNvKBffY=', NULL, NULL, 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2001, N'cliente_p2_01', N'REEMPLAZAR_CLAVE_cf0062d5247d40909f1dde68cf1edd45', N'Cliente', 2001, NULL, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$krC56j8yX5Pyy9GmM7F+Hg==$j2MHl+APYYg30jbWV+JDapovH8xQmBBsm+5WdB78Mkc=', NULL, NULL, 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2002, N'empleado_p2_01', N'REEMPLAZAR_CLAVE_3b7c5a723fba413abb9761ce2634a878', N'Empleado', NULL, 2001, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$SZPkdPE2ZkVGZ8x04bm++g==$Q6vqiD6XJbY7G4COWV3QhQG3CAp3f8xX41gUVTQVrPw=', NULL, NULL, 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2003, N'admin_p2_01', N'REEMPLAZAR_CLAVE_2295046c7b664c578333cc8f7859d28a', N'Administrador', NULL, 2003, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$cKaNiga+l/cVr7iVyHP8cA==$dQEL9uqWhY5cp2ysaTPubyYApMms2f6TXzyr556AYkc=', NULL, NULL, 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2121, N'ramses.aguilar', N'REEMPLAZAR_CLAVE_6e8d6c4fbe2e4e79a484a0a013e6c664', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-25T00:54:44.787' AS DateTime), N'PBKDF2-SHA256$210000$N71pGdon+bhOtx/czC/Vcg==$nYYBQprpm9YXwY5WnC+o4ALa4jMsKw6ShWF/Wmww/kY=', NULL, NULL, 1, 0)
-INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2126, N'usuario_postman_demo', N'REEMPLAZAR_CLAVE_1f277ca43cd84beea183800cf126d189', N'Empleado', NULL, 2001, 1, CAST(N'2026-11-25T07:50:01.743' AS DateTime), N'PBKDF2-SHA256$210000$tMQ9Jt6bEU1Uusb+dBZ7rA==$cXqqM44AHuCpCKLNFPgj7H0qlAzkn9+vFHHpf4GacxI=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1116, N'RENZO2024', N'REEMPLAZAR_CLAVE_6f89e4e410cd46638deebf4f158423dd', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-07T01:36:19.623' AS DateTime), N'PBKDF2-SHA256$210000$BTJEQHxDKWAQ2eqn44FC2Q==$prQSmGNMgLJVSxwJOjJPdPhSYakvyVECRrIy2owKnDg=', N'jm0760195@gmail.com', CAST(N'2026-11-07T07:37:51.000' AS DateTime2), 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (1117, N'MOISO2002', N'REEMPLAZAR_CLAVE_5969d36da73c4c9d8219b705325c8195', N'Cliente', 3099, NULL, 0, CAST(N'2026-11-07T02:00:25.997' AS DateTime), N'PBKDF2-SHA256$210000$WYelqby3As7TCZVlYt6AHA==$9H7f796bDrqdYYiBHggT5rGXlN19f8GmaolWuCMg6As=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2001, N'cliente_p2_01', N'REEMPLAZAR_CLAVE_68689204bf604a148860a3bcbe96a4d8', N'Cliente', 2001, NULL, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$KSt3vWBOkDs993eaVrPwng==$Bq9lbBTeoyCNtpnLisPMjCow4NyItaRDDHu1ycsv6CQ=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2002, N'empleado_p2_01', N'REEMPLAZAR_CLAVE_86a9f1d5cfc24f749c1eb38ad4606ab3', N'Empleado', NULL, 2001, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$kGDW1N1Sxrw1uezffAIPlw==$S1GpzZh7Tk1bvKqd9S+OccXOGhL65CpfRhg2mg7N/TM=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2003, N'admin_p2_01', N'REEMPLAZAR_CLAVE_ca3921564f8741dfa72c286a7d63e4e9', N'Administrador', NULL, 2003, 1, CAST(N'2026-10-24T10:10:00.000' AS DateTime), N'PBKDF2-SHA256$210000$1+R1g2aGWeG3oL/RdMnSAw==$InIkOaZK4nm9GXk1BRWeQ7SeP8iibQFvYUZqLWNFE0E=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2121, N'ramses.aguilar', N'REEMPLAZAR_CLAVE_c1ad17f4ef9d4c8d8e6b457684c4b5ca', N'Administrador', NULL, 2046, 1, CAST(N'2026-11-25T00:54:44.787' AS DateTime), N'PBKDF2-SHA256$210000$jzELhI+KW2T35fihprpo2g==$uXgGwHYnL6avIFc8svqTzVx7tXM0gcAg6vDlUWhE5hs=', NULL, NULL, 1, 0)
+INSERT [dbo].[Usuarios] ([IdUsuario], [NombreUsuario], [Clave], [TipoUsuario], [IdCliente], [IdEmpleado], [Activo], [FechaCreacion], [ClaveHash], [EmailVerificado], [EmailVerificadoEn], [ClaveVersion], [ActivacionPendiente]) VALUES (2126, N'usuario_postman_demo', N'REEMPLAZAR_CLAVE_51aaf093848a49b49dd8f072df663bc4', N'Empleado', NULL, 2001, 1, CAST(N'2026-11-25T07:50:01.743' AS DateTime), N'PBKDF2-SHA256$210000$9J5c9JUqSQa8ZHcf2zI0IQ==$iVyoFWcCV6sWXroaI//TnZMHFXblPOz9eo1gWoEKpL8=', NULL, NULL, 1, 0)
 SET IDENTITY_INSERT [dbo].[Usuarios] OFF
 GO
 
@@ -3808,8 +3859,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
-    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+    -- @FechaFin es inclusiva por día: se normaliza a un límite exclusivo del día siguiente.
+    SET @FechaInicio = CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaInicio, '2025-01-01')));
+    SET @FechaFin    = DATEADD(DAY, 1, CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaFin, GETDATE()))));
 
     SELECT 
         p.Estado,
@@ -3819,7 +3871,7 @@ BEGIN
         MIN(p.FechaPedido) AS PrimerPedidoEnRango,
         MAX(p.FechaPedido) AS UltimoPedidoEnRango
     FROM dbo.Pedidos p
-    WHERE p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    WHERE p.FechaPedido >= @FechaInicio AND p.FechaPedido < @FechaFin
     GROUP BY p.Estado
     ORDER BY CantidadPedidos DESC;
 END
@@ -3840,8 +3892,9 @@ BEGIN
     SET NOCOUNT ON;
 
     SET @TopN = ISNULL(@TopN, 10);
-    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
-    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+    -- @FechaFin es inclusiva por día: se normaliza a un límite exclusivo del día siguiente.
+    SET @FechaInicio = CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaInicio, '2025-01-01')));
+    SET @FechaFin    = DATEADD(DAY, 1, CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaFin, GETDATE()))));
 
     SELECT TOP (@TopN)
         c.IdCliente,
@@ -3855,7 +3908,7 @@ BEGIN
         MAX(p.FechaPedido) AS FechaUltimoPedido
     FROM dbo.Clientes c
     INNER JOIN dbo.Pedidos p ON c.IdCliente = p.IdCliente
-    WHERE p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+    WHERE p.FechaPedido >= @FechaInicio AND p.FechaPedido < @FechaFin
     GROUP BY 
         c.IdCliente, 
         c.Cedula, 
@@ -3882,21 +3935,22 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @FechaInicio = ISNULL(@FechaInicio, '2025-01-01');
-    SET @FechaFin = ISNULL(@FechaFin, GETDATE());
+    -- @FechaFin es inclusiva por día: se normaliza a un límite exclusivo del día siguiente.
+    SET @FechaInicio = CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaInicio, '2025-01-01')));
+    SET @FechaFin    = DATEADD(DAY, 1, CONVERT(DATETIME, CONVERT(DATE, ISNULL(@FechaFin, GETDATE()))));
 
     SELECT 
         s.IdServicio,
         s.NombreServicio AS Servicio,
         s.TipoCobro AS Categoria,
         s.PrecioBase AS PrecioUnitario,
-        ISNULL(SUM(dp.Cantidad), 0) AS TotalCantidadVendida,
-        ISNULL(SUM(dp.Subtotal), 0) AS IngresoTotalGenerado,
+        ISNULL(SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Cantidad ELSE 0 END), 0) AS TotalCantidadVendida,
+        ISNULL(SUM(CASE WHEN p.IdPedido IS NOT NULL THEN dp.Subtotal ELSE 0 END), 0) AS IngresoTotalGenerado,
         COUNT(DISTINCT p.IdPedido) AS TotalPedidosDistintos
     FROM dbo.Servicios s
     LEFT JOIN dbo.DetallePedido dp ON s.IdServicio = dp.IdServicio
     LEFT JOIN dbo.Pedidos p ON dp.IdPedido = p.IdPedido 
-        AND p.FechaPedido BETWEEN @FechaInicio AND @FechaFin
+        AND p.FechaPedido >= @FechaInicio AND p.FechaPedido < @FechaFin
     GROUP BY 
         s.IdServicio, 
         s.NombreServicio, 
