@@ -138,10 +138,11 @@ in
 
 ## 7. Entregables del Proyecto 3 (checklist)
 
-- [x] Script BD completo (`SQL/LavaFacil_Final.sql` + `SQL/08_Reportes_Proyecto3.sql`)
-- [x] **Backup `.bak`** (ya lo generaste)
+- [x] Script BD completo (`SQL/LavaFacil_Final.sql` + `SQL/08_Reportes_Proyecto3.sql` + `SQL/09_Indices_Proyecto3.sql`)
+- [x] **Backup `.bak`** (`SQL/LavaFacil.bak` y `LavaFacil_ProyectoFinal_2026-12-04.bak`)
 - [x] Código web + API (`LavaFacil.Web/`, `Proyecto2/`)
-- [ ] **4 reportes gráficos en Power BI / Excel** (tu compañera)
+- [x] **4 reportes gráficos en Power BI**: `PROYECTO 3/Reportes_LavaFacil/LavaFacil.pbix`
+      (páginas Ventas, Clientes, Pedidos e Inventario; gráficos de barras, dona, KPI y segmentadores)
 - [ ] Presentación semana 14 (demo web + APIs + reportes)
 
 ---
