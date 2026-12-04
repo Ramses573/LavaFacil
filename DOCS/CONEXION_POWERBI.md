@@ -9,22 +9,24 @@
 
 | Qué | Valor |
 |---|---|
-| **Servidor** | `DESKTOP-EEOH9C5\SQLEXPRESS` (o `localhost\SQLEXPRESS` / `.\SQLEXPRESS`) |
+| **Servidor** | `madrenzo.tail8f3798.ts.net,1433` (Tailscale) o `192.168.0.11,1433` (misma red local) |
 | **Base de datos** | `LavaFacil` |
-| **Autenticación** | **Windows (Integrated Security)** — el usuario de Windows que abre Power BI/Excel debe tener acceso a la BD. |
+| **Autenticación** | **SQL Server** — usuario `ramses_proyecto` (la contraseña se pide al conectar; no va en el repo) |
 | **Driver ODBC** | *ODBC Driver 17/18 for SQL Server* (ya viene con Windows 10/11 y Office). |
 
-> Si la BD está en otro equipo: habilita **TCP/IP** en *SQL Server Configuration Manager* y abre puerto **1433** en firewall.
+> La base vive en el equipo **MADRENZO** (desktop). El puerto 1433 ya está abierto
+> para Tailscale (regla *LavaFacil SQL Server (Tailscale)*) y el motor escucha en
+> `0.0.0.0:1433`. Si la demo se hace sin Tailscale, usar la IP de la red local.
 
 ---
 
 ## 2. Power BI Desktop — Pasos
 
 1. **Obtener datos** → **SQL Server** →  
-   - Servidor: `DESKTOP-EEOH9C5\SQLEXPRESS`  
+   - Servidor: `madrenzo.tail8f3798.ts.net,1433`  
    - Base de datos: `LavaFacil`  
    - Modo: **Import** (recomendado) o **DirectQuery**.  
-   - Autenticación: **Windows** (tu usuario actual).
+   - Autenticación: **Base de datos** → usuario `ramses_proyecto` + su contraseña.
 
 2. En el navegador, **no elijas tablas**. Clic en **Transformar datos** (abre Power Query).
 
@@ -48,7 +50,7 @@
 ### 3.1 Ventas por Servicio
 ```powerquery
 let
-    Fuente = Sql.Database("DESKTOP-EEOH9C5\SQLEXPRESS", "LavaFacil"),
+    Fuente = Sql.Database("madrenzo.tail8f3798.ts.net,1433", "LavaFacil"),
     Ventas = Value.NativeQuery(
         Fuente,
         "EXEC dbo.SP_Reporte_VentasPorServicio @FechaInicio = @pInicio, @FechaFin = @pFin",
@@ -61,7 +63,7 @@ in
 ### 3.2 Top Clientes
 ```powerquery
 let
-    Fuente = Sql.Database("DESKTOP-EEOH9C5\SQLEXPRESS", "LavaFacil"),
+    Fuente = Sql.Database("madrenzo.tail8f3798.ts.net,1433", "LavaFacil"),
     TopClientes = Value.NativeQuery(
         Fuente,
         "EXEC dbo.SP_Reporte_TopClientes @TopN = @pTop, @FechaInicio = @pInicio, @FechaFin = @pFin",
@@ -74,7 +76,7 @@ in
 ### 3.3 Rendimiento de Pedidos
 ```powerquery
 let
-    Fuente = Sql.Database("DESKTOP-EEOH9C5\SQLEXPRESS", "LavaFacil"),
+    Fuente = Sql.Database("madrenzo.tail8f3798.ts.net,1433", "LavaFacil"),
     Rendimiento = Value.NativeQuery(
         Fuente,
         "EXEC dbo.SP_Reporte_RendimientoPedidos @FechaInicio = @pInicio, @FechaFin = @pFin",
@@ -87,7 +89,7 @@ in
 ### 3.4 Inventario / Stock
 ```powerquery
 let
-    Fuente = Sql.Database("DESKTOP-EEOH9C5\SQLEXPRESS", "LavaFacil"),
+    Fuente = Sql.Database("madrenzo.tail8f3798.ts.net,1433", "LavaFacil"),
     Inventario = Value.NativeQuery(
         Fuente,
         "EXEC dbo.SP_Reporte_InventarioStock @UmbralAlerta = @pUmbral",
@@ -102,7 +104,7 @@ in
 ## 4. Excel (Power Query) — Mismo procedimiento
 
 1. **Datos** → **Obtener datos** → **Desde base de datos** → **Desde SQL Server**.  
-   Mismo servidor / BD / Windows Auth.
+   Mismo servidor / BD / autenticación SQL (`ramses_proyecto`).
 
 2. En el navegador → **Transformar datos** → **Editor avanzado** → pega cada consulta M de arriba.
 
