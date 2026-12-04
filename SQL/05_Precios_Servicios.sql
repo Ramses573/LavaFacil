@@ -1,4 +1,4 @@
--- Normaliza el precio adicional de los servicios de demostración.
+﻿-- Normaliza el precio adicional de los servicios de demostración.
 -- Regla: un servicio sin PrecioAdicional cobra el excedente de cantidad.
 -- Los valores reproducen la configuración validada en el servidor MADRENZO.
 -- Idempotente: solo actualiza filas con PrecioAdicional 0 o NULL.

@@ -1,0 +1,7 @@
+﻿IdServicio,NombreServicio,Descripcion,TipoCobro,PrecioBase,CantidadIncluida,PrecioAdicional,Activo
+4,"Lavado, Secado y Doblado",Servicio estándar por kilogramo de ropa de uso diario,Kilogramo,1500.00,1.00,0.00,1
+5,Lavado de Uniformes Deportivos,Lavado especializado con tratamiento quitaolores e higiene,Uniforme,2500.00,1.00,0.00,1
+6,Lavado de Edredón Matrimonial,Lavado profundo de edredones y cobijas pesadas,Unidad,6000.00,1.00,0.00,1
+2001,Lavado Estándar Premium,"Servicio completo de lavado, suavizante y aroma duradero",Kilogramo,1800.00,1.00,900.00,1
+2002,Lavado de Edredón King Size,Tratamiento para edredón pluma/sintético tamaño King,Unidad,6500.00,1.00,0.00,1
+2003,Lavado de Uniformes Industriales,Limpieza profunda de grasa y manchas de trabajo pesado,Uniforme,3000.00,1.00,500.00,1

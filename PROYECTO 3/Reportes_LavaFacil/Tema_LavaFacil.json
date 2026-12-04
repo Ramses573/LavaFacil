@@ -1,0 +1,14 @@
+{
+  "name": "LavaFácil",
+  "dataColors": [
+    "#124C5D",
+    "#63C6AD",
+    "#2F9B83",
+    "#E5AA47",
+    "#A84A42",
+    "#759CAB"
+  ],
+  "background": "#EDF1F5",
+  "foreground": "#25343D",
+  "tableAccent": "#63C6AD"
+}

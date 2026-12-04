@@ -1,0 +1,7 @@
+﻿IdEmpleado,Cedula,Nombre,Apellidos,Telefono,Email,Cargo,FechaIngreso,Activo
+6,3-0543-0020,Jose Ramsés,Aguilar Fonseca,88881111,ramses.aguilar@lavafacil.cr,Administrador,"2026-10-11 00:00:00.000",1
+1006,1-1122-3344,Roberto,Gómez Arias,87654321,rgomez@lavafacil.cr,Empleado,"2026-10-11 00:00:00.000",1
+1007,2-2233-4455,Laura,Méndez Quirós,83456789,lmendez@lavafacil.cr,Empleado,"2026-10-11 00:00:00.000",1
+2001,3-3344-5566,Carlos,Jiménez Soto,89012345,cjimenez@lavafacil.cr,Empleado,"2026-10-24 00:00:00.000",1
+2002,1-4455-6677,Valeria,Monge Cordero,86789012,vmonge@lavafacil.cr,Empleado,"2026-10-24 00:00:00.000",1
+2003,3-0321-0987,Daniel,Rojas Vega,70987654,drojas@lavafacil.cr,Administrador,"2026-10-24 00:00:00.000",1

@@ -1,4 +1,4 @@
--- Actualización incremental: ejecutar en LavaFacil, en el servidor PRINCIPAL.
+﻿-- Actualización incremental: ejecutar en LavaFacil, en el servidor PRINCIPAL.
 -- No restaura bases, no cambia roles de Mirroring y conserva los datos existentes.
 USE [LavaFacil];
 GO
@@ -439,7 +439,7 @@ BEGIN
 END;
 GO
 IF OBJECT_ID('dbo.TokensCorreo','U') IS NULL
-    THROW 50110,'dbo.TokensCorreo no existe; no se pueden crear sus Ã­ndices.',1;
+    THROW 50110,'dbo.TokensCorreo no existe; no se pueden crear sus índices.',1;
 IF EXISTS(
     SELECT 1 FROM (VALUES
         ('IdToken','int',4,0,0,0),('IdUsuario','int',4,0,0,0),('Proposito','varchar',20,0,0,0),
@@ -450,7 +450,7 @@ IF EXISTS(
     WHERE c.column_id IS NULL OR TYPE_NAME(c.user_type_id)<>v.Tipo OR c.max_length<>v.Longitud
        OR c.scale<>v.Scale OR c.is_nullable<>v.Nullable
 )
-    THROW 50110,'dbo.TokensCorreo existe pero le faltan columnas o tiene una definiciÃ³n incompatible.',1;
+    THROW 50110,'dbo.TokensCorreo existe pero le faltan columnas o tiene una definición incompatible.',1;
 IF NOT EXISTS(SELECT 1 FROM sys.key_constraints WHERE parent_object_id=OBJECT_ID('dbo.TokensCorreo') AND name='PK_TokensCorreo')
     OR NOT EXISTS(SELECT 1 FROM sys.foreign_keys fk
         WHERE fk.parent_object_id=OBJECT_ID('dbo.TokensCorreo') AND fk.name='FK_TokensCorreo_Usuarios'
@@ -477,7 +477,7 @@ IF EXISTS(
        OR NOT EXISTS(SELECT 1 FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.key_ordinal=2 AND c.name='Proposito')
        OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(LOWER(i.filter_definition),' ',''),'(',''),')',''),'[',''),']','')<>'usadoenisnull')
 )
-    THROW 50110,'UX_TokensCorreo_Activo existe con una definiciÃ³n incompatible.',1;
+    THROW 50110,'UX_TokensCorreo_Activo existe con una definición incompatible.',1;
 IF EXISTS(
     SELECT 1 FROM sys.indexes i
     WHERE i.object_id=OBJECT_ID('dbo.TokensCorreo') AND i.name='IX_TokensCorreo_Limpieza'
@@ -486,8 +486,8 @@ IF EXISTS(
        OR NOT EXISTS(SELECT 1 FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.is_included_column=1 AND c.name='UsadoEn')
       )
 )
-    THROW 50110,'IX_TokensCorreo_Limpieza existe con una definiciÃ³n incompatible.',1;
--- Los Ã­ndices filtrados exigen estas opciones de sesiÃ³n al crearse (SqlClient deja ARITHABORT en OFF).
+    THROW 50110,'IX_TokensCorreo_Limpieza existe con una definición incompatible.',1;
+-- Los índices filtrados exigen estas opciones de sesión al crearse (SqlClient deja ARITHABORT en OFF).
 SET ANSI_NULLS ON;
 SET ANSI_PADDING ON;
 SET ANSI_WARNINGS ON;

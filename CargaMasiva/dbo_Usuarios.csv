@@ -1,0 +1,7 @@
+﻿IdUsuario,NombreUsuario,Clave,TipoUsuario,IdCliente,IdEmpleado,Activo,FechaCreacion
+10,ramses.aguilar,ramsesaguilar2024,Administrador,,6,1,"2026-10-11 19:42:34.843"
+1010,demo.entrega.1,ramses007,Cliente,1007,,0,"2026-10-11 20:11:00.757"
+1011,demo.entrega.2,ramses007,Empleado,,1006,0,"2026-10-11 20:11:00.757"
+2001,cliente_p2_01,DemoTemporal2026!1,Cliente,2001,,1,"2026-10-24 10:10:00.000"
+2002,empleado_p2_01,DemoTemporal2026!2,Empleado,,2001,1,"2026-10-24 10:10:00.000"
+2003,admin_p2_01,DemoTemporal2026!3,Administrador,,2003,1,"2026-10-24 10:10:00.000"

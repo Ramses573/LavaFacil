@@ -30,6 +30,11 @@
 5. **Verify** – open `http://localhost:5000` and test endpoints.
 6. **Test** – `dotnet test` (optional).
 
+## Git Branching Workflow
+- **`main` es la rama de entrega**: todo cambio terminado se commitea y se pushea a `origin/main`.
+- Ramas históricas (`Ramses`, `dev`, `RACHEL`, `feature/reportes-powerbi`) quedaron fusionadas en `main`; no se trabaja en ellas.
+- No hay script de promoción: se usan los comandos de arriba.
+
 ## Security Checklist (run before committing)
 - [ ] No secrets in source (`.env`, `secrets.json` are .gitignore).
 - [ ] Controllers protected with `[Authorize]` where needed.
