@@ -60,3 +60,9 @@ Proyecto2/04-Documentacion/INTEGRACION_LOCAL_PROYECTO2.md
 Proyecto2/04-Documentacion/MATRIZ_RACHEL.md
 Proyecto2/04-Documentacion/REVISION_RACHEL.md
 Respaldos/
+
+# Salidas de Tests/ComprobantePdf.Pruebas cuando se ejecuta sin ruta de salida
+caso*-texto-extraido.txt
+caso*-eml-normalizado.txt
+caso*-advertencia.txt
+resultados.json
