@@ -153,7 +153,7 @@ BEGIN
         i.FechaActualizacion,
         CASE 
             WHEN i.Cantidad <= @UmbralAlerta THEN 'ALERTA: STOCK BAJO'
-            ELSE 'ÓPTIMO'
+            ELSE CHAR(211) + 'PTIMO'
         END AS EstadoStock
     FROM dbo.Inventario i
     ORDER BY i.Cantidad ASC;
