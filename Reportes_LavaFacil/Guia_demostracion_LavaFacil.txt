@@ -9,21 +9,25 @@ CONTENIDO DEL ENTREGABLE (carpeta Reportes_LavaFacil)
 - Evidencia_Consultas_Oficiales.json: resultados reales de los 4 SP sobre la base oficial.
 
 ¡IMPORTANTE — ACTUALIZAR ANTES DE PRESENTAR!
-El archivo PBIX se guardó con los datos importados de la instancia de desarrollo
+El archivo PBIX se guardó apuntando a la instancia de desarrollo
 (LAPTOP-D0TECCJR\LAVAFACIL2022), que tenía un subconjunto de prueba.
-Todos los números de esta guía corresponden a la BASE OFICIAL del proyecto
-(SQL/LavaFacil_Actualizado.sql): 6 servicios, 6 clientes, 6 pedidos, 3 estados,
-6 insumos y ₡26.100 en ventas.
+Todos los números de esta guía corresponden a la BASE OFICIAL del proyecto,
+que vive en el equipo MADRENZO: 8 servicios, 7 clientes, 8 pedidos,
+4 estados, 7 insumos y ₡33.850 en ventas.
 Para que el PBIX muestre estos números:
   1) Inicio > Transformar datos (flecha) > Editar parámetros.
-  2) pServidor = instancia donde está la base oficial (p. ej. DESKTOP-EEOH9C5\SQLEXPRESS).
+  2) pServidor = madrenzo.tail8f3798.ts.net,1433
   3) Aceptar, luego Inicio > Actualizar y guardar el archivo.
 Si los números en pantalla no coinciden con esta guía, faltó ese paso.
+Refrescá una vez con la base oficial y guardá el PBIX: así, si falla la red
+el día de la demo, el archivo abre con los datos correctos ya importados.
 
 CONEXIÓN
-Servidor: el parámetro pServidor (debe tener la base LavaFacil).
+Servidor: el parámetro pServidor (madrenzo.tail8f3798.ts.net,1433).
 Base: el parámetro pBaseDatos (valor actual: LavaFacil).
-Autenticación: Windows; el usuario debe tener permiso en la base.
+Autenticación: SQL Server, usuario ramses_proyecto (la contraseña se pide al conectar).
+En modo Importación el PBIX abre y muestra los datos guardados sin conexión;
+solo "Actualizar" necesita la instancia disponible.
 En modo Importación el PBIX abre y muestra los datos guardados sin conexión;
 solo "Actualizar" necesita la instancia disponible.
 
