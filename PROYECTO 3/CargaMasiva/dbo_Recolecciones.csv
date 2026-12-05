@@ -1,7 +1,0 @@
-﻿IdRecoleccion,IdPedido,Direccion,FechaProgramada,Estado,Observaciones
-1,2,Direccion ficticia 1,"2026-10-14 00:00:00.000",Programada,Recoleccion ficticia para entrega
-2,3,"San Pedro, Montes de Oca, 100m este de la Iglesia","2026-10-14 00:00:00.000",Programada,Tocar timbre en portón negro
-3,4,"Cartago centro, Barrio los Ángeles, Av 4","2026-10-14 00:00:00.000",Programada,Entregar a recepcionista del condominio
-2001,2001,"Turrialba centro, 200m este del Parque Central","2026-10-24 11:00:00.000",Programada,Casa de color blanco con verjas verdes
-2002,2002,"La Suiza, Turrialba, frente a la Plaza de Deportes","2026-10-24 11:30:00.000",Recolectada,Dejar con doña Rosa si el cliente no está
-2003,2003,"Santa Cruz, Turrialba, 50m norte de la escuela","2026-10-24 12:00:00.000",Cancelada,Recolectar a partir de las 2:00 PM
