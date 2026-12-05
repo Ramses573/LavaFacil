@@ -59,7 +59,7 @@ El backend calcula el importe con las tarifas vigentes al guardar, sin aceptar p
 
 Se agrega la columna nullable `Usuarios.ClaveHash`, la tabla `PerfilesApp` y 12 procedimientos nuevos con prefijo `app_`. No se borran tablas ni filas, no se modifican los CRUD de Rachel ni los dos triggers originales. El script puede aplicarse nuevamente sin recrear datos.
 
-`SQL/LavaFacil_Final.sql` sigue siendo la entrega histórica anterior. Para reconstruir desde cero una instalación de esta versión, ejecutar primero ese script en una base vacía, después `01_Procedimientos_App.sql` y por último `04_Mejoras_Aplicativo.sql`. Los datos de muestra del script final tienen contraseñas de reemplazo; no son credenciales utilizables.
+`PROYECTO 3/Entrega Final/01_Script_Base_Datos/LavaFacil_Final.sql` sigue siendo la entrega histórica anterior. Para reconstruir desde cero una instalación de esta versión, ejecutar primero ese script en una base vacía, después `01_Procedimientos_App.sql` y por último `04_Mejoras_Aplicativo.sql`. Los datos de muestra del script final tienen contraseñas de reemplazo; no son credenciales utilizables.
 
 ## Verificación realizada
 

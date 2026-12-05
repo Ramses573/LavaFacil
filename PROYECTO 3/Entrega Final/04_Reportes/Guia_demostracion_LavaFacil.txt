@@ -1,7 +1,7 @@
 ﻿LAVAFÁCIL — GUÍA PARA LA DEMOSTRACIÓN
 Presentación: miércoles 9 de diciembre de 2026
 
-CONTENIDO DEL ENTREGABLE (carpeta Reportes_LavaFacil)
+CONTENIDO DEL ENTREGABLE (carpeta 04_Reportes)
 - LavaFacil.pbix: 4 páginas y 17 visuales (Ventas 4, Top clientes 4, Pedidos 5, Inventario 4).
 - 01_Crear_O_Actualizar_Reportes.sql: crea o actualiza los 4 procedimientos (idempotente).
 - Consultas_M: las 4 consultas y los 6 parámetros exportados del modelo.
@@ -96,9 +96,10 @@ ANTES DE PRESENTAR
 - Mantener los parámetros en 01/01/2026 – 31/12/2026, Top 10 y umbral 10 al comenzar.
 - Restablecer los filtros después de cada ejemplo.
 - Llevar el PBIX, el script SQL, las consultas M y la evidencia JSON.
-- El script único de estructura y datos de toda la base está en SQL/LavaFacil_Final.sql
-  del repositorio (14 tablas, 110 procedimientos, 38 índices), junto con el backup
-  y el código web/servicios del resto del proyecto.
+- El script único de estructura y datos de toda la base está en
+  Entrega Final/01_Script_Base_Datos/LavaFacil_Final.sql (14 tablas,
+  110 procedimientos, 38 índices), junto con el backup, el código web y los
+  servicios del resto del proyecto.
 
 ESTADO DE LA APLICACIÓN WEB
 La aplicación se inició con dotnet run --project LavaFacil.Web.

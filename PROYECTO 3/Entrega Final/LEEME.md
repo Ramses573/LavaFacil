@@ -1,0 +1,68 @@
+# LavaFácil — Entrega final (TI-156, III Cuatrimestre 2026)
+
+Carpeta de entrega del **Proyecto Final**: script de la base de datos, backup,
+código del sitio web y servicios, los 4 reportes en Power BI y la carga masiva.
+
+| Carpeta | Contenido |
+|---|---|
+| `01_Script_Base_Datos/` | `LavaFacil_Final.sql` — script SSMS con estructura + datos + programación (14 tablas, 110 procedimientos, 38 índices, 12 FK, 2 triggers). Crea la base si no existe. |
+| `02_Backup/` | `LavaFacil.bak` — backup completo (SQL Server 2022, comprimido, con CHECKSUM). Verificado con `RESTORE VERIFYONLY`. |
+| `03_Codigo_Web_y_Servicios/` | `LavaFacil.Web.zip` — SPA + API REST (minimal API, .NET). `LavaFacil.GraphQL.zip` — API GraphQL del Proyecto 2. |
+| `04_Reportes/` | `LavaFacil.pbix` (4 páginas, 17 visuales), los 4 SP de reportes, consultas M, tema, guía de demostración y evidencia de resultados. |
+| `05_Carga_Masiva/` | `bcp` + formato + CSV de las 11 tablas y README de uso. |
+
+## 1. Restaurar la base desde el script (recomendado)
+
+1. Abrir SQL Server Management Studio.
+2. **Consulta → Modo SQLCMD** (obligatorio, el script usa `:ON ERROR EXIT`).
+3. Abrir `01_Script_Base_Datos/LavaFacil_Final.sql`.
+4. Ejecutar sobre una instancia donde la base `LavaFacil` **no exista o esté vacía**.
+   El script crea la base, las tablas, los datos y toda la programación.
+
+> Las cuentas del script usan la clave de demostración `LavaFacil2026!`.
+> Cámbiala desde la aplicación (Perfil → Cambiar clave) después de entrar.
+> Los hashes reales de la base no se publican en el repositorio.
+
+## 2. Restaurar desde el backup
+
+```sql
+RESTORE DATABASE [LavaFacil]
+FROM DISK = N'<ruta>\02_Backup\LavaFacil.bak'
+WITH REPLACE, RECOVERY;
+```
+
+Requiere SQL Server 2022 (o superior). El backup se generó en el equipo `MADRENZO`.
+
+## 3. Aplicar solo los reportes sobre una base ya existente
+
+`04_Reportes/01_Crear_O_Actualizar_Reportes.sql` crea o actualiza los 4
+procedimientos de reporte (`CREATE OR ALTER`, no borra datos):
+
+- `SP_Reporte_VentasPorServicio`
+- `SP_Reporte_TopClientes`
+- `SP_Reporte_RendimientoPedidos`
+- `SP_Reporte_InventarioStock`
+
+## 4. Ejecutar el sitio web
+
+```bash
+dotnet run --project LavaFacil.Web
+```
+
+En la primera ejecución la aplicación pide la conexión a SQL Server
+(servidor, base, usuario y contraseña). No se guarda nada en el código.
+
+## 5. Abrir los reportes
+
+Abrir `04_Reportes/LavaFacil.pbix` con Power BI Desktop. Los parámetros
+`pServidor`, `pBaseDatos`, `pFechaInicio`, `pFechaFin`, `pTopN` y `pUmbral`
+están documentados en `04_Reportes/Guia_demostracion_LavaFacil.txt`.
+
+## Verificación rápida
+
+| Comprobación | Resultado esperado |
+|---|---|
+| Restaurar el script en una base vacía | 14 tablas, 110 procedimientos, 38 índices |
+| `EXEC dbo.SP_Reporte_RendimientoPedidos '2026-11-25','2026-11-25'` | 4 pedidos, ₡14.000 |
+| Abrir el `.pbix` | 4 páginas: Ventas, Clientes, Pedidos, Inventario |
+| Iniciar sesión con la clave demo | `LavaFacil2026!` |
