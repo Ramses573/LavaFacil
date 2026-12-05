@@ -145,6 +145,7 @@ in
 - [x] **Código web + API** (`PROYECTO 3/Entrega Final/03_Codigo_Web_y_Servicios/*.zip`)
 - [x] **4 reportes gráficos en Power BI**: `PROYECTO 3/Entrega Final/04_Reportes/LavaFacil.pbix`
       (páginas Ventas, Clientes, Pedidos e Inventario; gráficos de barras, dona, KPI y segmentadores)
+- [x] **Mismos 4 reportes en la web** en `/#reportes`: gráfico SVG, tabla y **Descargar CSV** por reporte
 - [ ] Presentación semana 14 (demo web + APIs + reportes)
 
 ---

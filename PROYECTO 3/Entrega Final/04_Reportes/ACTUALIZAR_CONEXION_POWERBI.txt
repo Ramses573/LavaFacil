@@ -1,0 +1,51 @@
+LavaFacil.pbix - Actualizar la conexión antes de presentar
+==========================================================
+
+El archivo LavaFacil.pbix que está en esta carpeta fue generado en la laptop y
+su modelo todavía apunta al servidor viejo:
+
+    LAPTOP-D0TECCJR\LAVAFACIL2022
+
+Mientras eso no se cambie, al abrir el archivo Power BI pedirá credenciales de
+un servidor que no existe en la red del curso. Estos son los pasos (5 minutos,
+una sola vez, en la laptop con Power BI Desktop):
+
+1. Abrir LavaFacil.pbix con Power BI Desktop.
+
+2. Inicio -> Transformar datos -> Configuración del origen de datos.
+   (En algunas versiones: Inicio -> Configuración de origen de datos.)
+   Seleccionar el origen SQL Server -> "Cambiar origen..." y poner:
+
+       Servidor: madrenzo.tail8f3798.ts.net,1433
+       Base de datos: LavaFacil
+
+3. En la misma ventana, "Editar permisos" / "Credenciales":
+       Tipo: Base de datos (usuario y contraseña)
+       Usuario: ramses_proyecto
+       Contraseña: (la del equipo, no se escribe en este archivo)
+
+4. Inicio -> Transformar datos -> Editar parámetros:
+       pServidor   = madrenzo.tail8f3798.ts.net,1433
+       pBaseDatos  = LavaFacil
+       pFechaInicio = 2026-01-01
+       pFechaFin    = 2026-12-31
+       pTopN        = 10
+       pUmbral      = 10
+
+5. Cerrar el editor de Power Query y pulsar "Actualizar".
+
+6. Comprobar que los números coinciden con la base oficial:
+
+       Ventas por servicio .... 8 servicios (4 con ventas)
+       Top clientes ........... 4 clientes
+       Rendimiento pedidos .... 4 estados, 8 pedidos, CRC 33.850
+       Inventario ............. 7 insumos (3 en alerta, 4 óptimos)
+
+7. Guardar (Ctrl+S) y volver a copiar el .pbix a
+   PROYECTO 3/Entrega Final/04_Reportes/ (reemplazando el anterior), o subir
+   ese archivo actualizado al canal del curso.
+
+Nota: el .pbix se entrega sin filas cargadas (modelo liviano, 117 KB) para que
+se actualice contra la base del evaluador. Si no se puede acceder al servidor,
+la web del proyecto muestra los mismos 4 reportes en la ruta /#reportes
+(con gráficos y exportación CSV).
