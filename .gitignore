@@ -61,8 +61,11 @@ Proyecto2/04-Documentacion/MATRIZ_RACHEL.md
 Proyecto2/04-Documentacion/REVISION_RACHEL.md
 Respaldos/
 
-# Salidas de Tests/ComprobantePdf.Pruebas cuando se ejecuta sin ruta de salida
+# Salidas de Tests/ComprobantePdf.Pruebas
 caso*-texto-extraido.txt
 caso*-eml-normalizado.txt
 caso*-advertencia.txt
 resultados.json
+Tests/ComprobantePdf.Pruebas/bin/
+Tests/ComprobantePdf.Pruebas/obj/
+Tests/ComprobantePdf.Pruebas/TestResults/

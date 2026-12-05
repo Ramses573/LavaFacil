@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
 using UglyToad.PdfPig;
 
-var salida = args.Length > 0 ? Path.GetFullPath(args[0]) : Directory.GetCurrentDirectory();
+var testResultsDir = Path.Combine(AppContext.BaseDirectory, "TestResults");
+var salida = args.Length > 0 ? Path.GetFullPath(args[0]) : testResultsDir;
 Directory.CreateDirectory(salida);
 
 var casos = new List<Caso>();
