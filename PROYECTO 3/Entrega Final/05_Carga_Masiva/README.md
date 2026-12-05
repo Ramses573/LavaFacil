@@ -9,14 +9,25 @@ Carpeta con archivos CSV, formato BCP y script de carga para poblar la base `Lav
 
 ## Uso rápido
 ```cmd
-cd PROYECTO 3\CargaMasiva
+cd "PROYECTO 3\Entrega Final\05_Carga_Masiva"
 .\cargar_datos.bat
 ```
 
+Las rutas del `.bat` son relativas a la carpeta del script (`%~dp0`), así que se
+puede ejecutar desde cualquier ubicación.
+
 ## Requisitos
-- `bcp.exe` en PATH (instalado con SQL Server Client Tools / SSMS)
-- Acceso a la instancia `madrenzo.tail8f3798.ts.net,1433` con autenticación SQL (`ramses_proyecto`)
-- Base de datos `LavaFacil` ya creada (estructura desde `SQL/LavaFacil_Final.sql`)
+- `bcp.exe` y `sqlcmd.exe` en PATH (instalado con SQL Server Client Tools / SSMS)
+- Acceso a la instancia configurada en `cargar_datos.bat`
+  (por defecto `madrenzo.tail8f3798.ts.net,1433`)
+- Base de datos `LavaFacil` ya creada (estructura desde `01_Script_Base_Datos/LavaFacil_Final.sql`)
+
+La autenticación se controla con la variable `AUTH` al inicio del `.bat`:
+
+```bat
+set AUTH=-T                                     REM Windows / Trusted
+set AUTH=-U ramses_proyecto -P TU_CLAVE         REM SQL Server
+```
 
 ## Qué carga (orden de dependencias)
 1. Servicios (padre de DetallePedido, Promociones)
