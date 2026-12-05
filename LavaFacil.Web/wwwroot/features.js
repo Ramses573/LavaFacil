@@ -168,11 +168,75 @@ async function extendProfile(version){
 // Añadir la acción al listado existente sin duplicar su lógica de consulta.
 const originalShowClients=showClients;
 showClients=async function(version){await originalShowClients(version);if(version===state.routeVersion&&isAdmin()&&state.featuresReady)$('.page-heading').insertAdjacentHTML('beforeend','<a href="#client-account" class="button light">Crear cuenta de cliente</a>');};
+/* --- Reportes: gráficos SVG y exportación CSV --- */
+const paletaReportes = ['#2f7d6d','#4aa3a2','#7fb069','#e0a458','#c9605a','#8c78b5','#5a9bd4','#b58a5a'];
+
+function cortarTexto(texto, maximo) { const t = String(texto ?? ''); return t.length > maximo ? t.slice(0, maximo - 1) + '…' : t; }
+
+function graficoBarras(filas, { formato = v => String(v) } = {}) {
+  if (!filas.length) return '';
+  const ancho = 780, etiquetaAncho = 200, margen = 10, altoFila = 34, valorAncho = 120;
+  const barraX = etiquetaAncho + 12;
+  const barraAncho = ancho - barraX - valorAncho - margen;
+  const alto = filas.length * altoFila + margen * 2;
+  const maximo = Math.max(1, ...filas.map(f => Math.max(Number(f.valor) || 0, Number(f.marca) || 0)));
+  const filasSvg = filas.map((f, i) => {
+    const valor = Number(f.valor) || 0;
+    const base = margen + i * altoFila + altoFila - 10;
+    const largo = Math.max(2, (valor / maximo) * barraAncho);
+    const marca = Number(f.marca);
+    const marcaX = (barraX + (Math.min(marca, maximo) / maximo) * barraAncho).toFixed(1);
+    const marcaSvg = Number.isFinite(marca) && marca > 0
+      ? `<line x1="${marcaX}" y1="${base - 22}" x2="${marcaX}" y2="${base}" stroke="${paletaReportes[4]}" stroke-width="2" stroke-dasharray="3 3"></line>` : '';
+    const color = f.alerta ? paletaReportes[4] : paletaReportes[0];
+    const detalle = f.detalle ? ` · ${f.detalle}` : '';
+    return `<g><title>${escapeHtml(f.etiqueta)}: ${escapeHtml(formato(valor) + detalle)}</title>` +
+      `<text x="${etiquetaAncho}" y="${base - 6}" text-anchor="end" class="chart-label">${escapeHtml(cortarTexto(f.etiqueta, 26))}</text>` +
+      `<rect x="${barraX}" y="${base - 20}" width="${barraAncho}" height="20" rx="5" class="chart-track"></rect>` +
+      `<rect x="${barraX}" y="${base - 20}" width="${largo.toFixed(1)}" height="20" rx="5" fill="${color}"></rect>` +
+      marcaSvg +
+      `<text x="${(barraX + largo + 8).toFixed(1)}" y="${base - 6}" class="chart-value">${escapeHtml(formato(valor))}</text></g>`;
+  }).join('');
+  return `<svg class="chart-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico de barras con ${filas.length} elementos">${filasSvg}</svg>`;
+}
+
+function graficoDona(filas, { formato = v => String(v), unidad = '' } = {}) {
+  const total = filas.reduce((s, f) => s + (Number(f.valor) || 0), 0);
+  if (!total) return '';
+  const radio = 62, centro = 90, circunferencia = 2 * Math.PI * radio;
+  let acumulado = 0;
+  const arcos = filas.map((f, i) => {
+    const valor = Number(f.valor) || 0;
+    const largo = (valor / total) * circunferencia;
+    const arco = `<circle cx="${centro}" cy="${centro}" r="${radio}" fill="none" stroke="${paletaReportes[i % paletaReportes.length]}" stroke-width="26" stroke-dasharray="${largo.toFixed(2)} ${(circunferencia - largo).toFixed(2)}" stroke-dashoffset="${(-acumulado).toFixed(2)}" transform="rotate(-90 ${centro} ${centro})"><title>${escapeHtml(f.etiqueta)}: ${escapeHtml(formato(valor))}</title></circle>`;
+    acumulado += largo;
+    return arco;
+  }).join('');
+  const leyenda = filas.map((f, i) => `<li><span class="chart-swatch" style="background:${paletaReportes[i % paletaReportes.length]}"></span><span>${escapeHtml(f.etiqueta)}</span><strong>${escapeHtml(formato(f.valor))}</strong></li>`).join('');
+  return `<div class="chart-donut"><svg class="chart-donut-svg" viewBox="0 0 180 180" role="img" aria-label="Distribución por estado">${arcos}<text x="90" y="86" text-anchor="middle" class="chart-total">${escapeHtml(String(total))}</text><text x="90" y="108" text-anchor="middle" class="chart-subtotal">${escapeHtml(unidad)}</text></svg><ul class="chart-legend">${leyenda}</ul></div>`;
+}
+
+function valorCsv(valor) {
+  if (valor === null || valor === undefined) return '';
+  const texto = String(valor);
+  return /[";\r\n]/.test(texto) ? '"' + texto.replace(/"/g, '""') + '"' : texto;
+}
+
+function descargarCsv(nombre, columnas, filas) {
+  const lineas = [columnas.map(c => valorCsv(c[0])).join(';')];
+  filas.forEach(f => lineas.push(columnas.map(c => valorCsv(c[1](f))).join(';')));
+  const blob = new Blob(['\ufeff' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement('a');
+  enlace.href = url; enlace.download = nombre;
+  document.body.appendChild(enlace); enlace.click(); enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 
 async function showReportes(version) {
   page('Reportes de gestión', 'Análisis de información para toma de decisiones',
-    '<span class="hint">Filtra por rango de fechas y descarga los resultados para Excel/Power BI</span>',
-    `<section class="card filters report-filter">
+    '<span class="hint">Filtra por rango de fechas, revisa los gráficos y descarga los resultados en CSV</span>',
+    `<section class="card filters report-filter" id="report-filter">
       <label>Desde<input type="date" name="desde"></label>
       <label>Hasta<input type="date" name="hasta"></label>
       <label>Top N clientes<input type="number" name="top" min="1" max="100" value="10" style="max-width:100px"></label>
@@ -182,7 +246,7 @@ async function showReportes(version) {
       <button type="button" class="button light" id="btn-rendimiento">Rendimiento Pedidos</button>
       <button type="button" class="button light" id="btn-inventario">Inventario / Stock</button>
     </section>
-    <section class="card table-card" id="report-output">
+    <section class="card table-card report-output" id="report-output">
       <p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>
     </section>
     <p class="footer-status"></p>`);
@@ -197,10 +261,9 @@ async function showReportes(version) {
     };
   }
 
-  async function cargar(endpoint, renderFn) {
+  async function cargar(endpoint, renderFn, boton) {
     const box = $('#report-output');
-    const btns = box.querySelectorAll('button');
-    btns.forEach(b => b.disabled = true);
+    document.querySelectorAll('#report-filter button').forEach(b => b.classList.toggle('is-active', b === boton));
     box.innerHTML = '<p class="subtle">Consultando…</p>';
     try {
       const filtros = getFiltros();
@@ -213,55 +276,79 @@ async function showReportes(version) {
       if (version !== state.routeVersion) return;
       recordConnection(result);
       $('#page-error').hidden = true;
-      renderFn(result.rows);
+      const vista = renderFn(result.rows);
+      const rango = [filtros.desde, filtros.hasta].filter(Boolean).join('_') || new Date().toISOString().slice(0, 10);
+      box.innerHTML = vista.filas.length
+        ? `<div class="report-tools"><span>${escapeHtml(vista.titulo)} · ${vista.filas.length} fila(s)</span><button type="button" class="button light" id="btn-csv">Descargar CSV</button></div>${vista.html}`
+        : vista.html;
+      const btnCsv = $('#btn-csv');
+      if (btnCsv) btnCsv.onclick = () => descargarCsv(`${vista.nombre}_${rango}.csv`, vista.columnas, vista.filas);
     } catch (e) {
       if (version === state.routeVersion) displayError(e.message, $('#page-error'));
       box.innerHTML = '<p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>';
-    } finally {
-      btns.forEach(b => b.disabled = false);
     }
   }
 
   function tablaVentas(rows) {
-    if (!rows.length) return '<p class="subtle">Sin datos en el rango seleccionado.</p>';
+    const columnas = [['Servicio', r => r.Servicio], ['Categoría', r => r.Categoria], ['Precio unitario', r => r.PrecioUnitario], ['Cantidad vendida', r => r.TotalCantidadVendida], ['Ingreso total', r => r.IngresoTotalGenerado], ['Pedidos', r => r.TotalPedidosDistintos]];
+    const vista = { titulo: 'Ventas por servicio', nombre: 'LavaFacil_ventas_por_servicio', filas: rows, columnas, html: '' };
+    if (!rows.length) { vista.html = '<p class="subtle">Sin datos en el rango seleccionado.</p>'; return vista; }
     const totalIngresos = rows.reduce((s, r) => s + Number(r.IngresoTotalGenerado), 0);
     const totalCant = rows.reduce((s, r) => s + Number(r.TotalCantidadVendida), 0);
-    return `<div class="report-summary">Total servicios: ${rows.length} · Cantidad vendida: ${totalCant.toFixed(2)} · Ingreso total: ${currency(totalIngresos)}</div>` +
+    const top = [...rows].sort((a, b) => Number(b.IngresoTotalGenerado) - Number(a.IngresoTotalGenerado)).slice(0, 8);
+    vista.html = `<div class="report-chart">${graficoBarras(top.map(r => ({ etiqueta: r.Servicio, valor: Number(r.IngresoTotalGenerado), detalle: `${Number(r.TotalCantidadVendida).toFixed(2)} vendidos` })), { formato: v => currency(v) })}</div>` +
+      `<div class="report-summary">Total servicios: ${rows.length} · Cantidad vendida: ${totalCant.toFixed(2)} · Ingreso total: ${currency(totalIngresos)}</div>` +
       `<table><thead><tr><th>Servicio</th><th>Categoría</th><th>Precio Unit.</th><th>Cant. Vendida</th><th>Ingreso Total</th><th>Pedidos</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td>${escapeHtml(r.Servicio)}</td><td>${escapeHtml(r.Categoria)}</td><td class="price">${currency(r.PrecioUnitario)}</td><td>${Number(r.TotalCantidadVendida).toFixed(2)}</td><td class="price">${currency(r.IngresoTotalGenerado)}</td><td>${r.TotalPedidosDistintos}</td></tr>`).join('') +
       '</tbody></table>';
+    return vista;
   }
 
   function tablaTopClientes(rows) {
-    if (!rows.length) return '<p class="subtle">Sin clientes en el rango seleccionado.</p>';
+    const columnas = [['Cliente', r => r.NombreCompleto], ['Cédula', r => r.Cedula], ['Teléfono', r => r.Telefono], ['Email', r => r.Email], ['Pedidos', r => r.TotalPedidosRealizados], ['Monto total', r => r.MontoTotalGastado], ['Último pedido', r => r.FechaUltimoPedido]];
+    const vista = { titulo: 'Top clientes', nombre: 'LavaFacil_top_clientes', filas: rows, columnas, html: '' };
+    if (!rows.length) { vista.html = '<p class="subtle">Sin clientes en el rango seleccionado.</p>'; return vista; }
     const totalGastado = rows.reduce((s, r) => s + Number(r.MontoTotalGastado), 0);
-    return `<div class="report-summary">Top ${rows.length} clientes · Gasto total: ${currency(totalGastado)}</div>` +
+    const top = [...rows].sort((a, b) => Number(b.MontoTotalGastado) - Number(a.MontoTotalGastado)).slice(0, 10);
+    vista.html = `<div class="report-chart">${graficoBarras(top.map(r => ({ etiqueta: r.NombreCompleto, valor: Number(r.MontoTotalGastado), detalle: `${r.TotalPedidosRealizados} pedidos` })), { formato: v => currency(v) })}</div>` +
+      `<div class="report-summary">Top ${rows.length} clientes · Gasto total: ${currency(totalGastado)}</div>` +
       `<table><thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Email</th><th>Pedidos</th><th>Monto Total</th><th>Último Pedido</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td>${escapeHtml(r.NombreCompleto)}</td><td>${escapeHtml(r.Cedula)}</td><td>${escapeHtml(r.Telefono)}</td><td>${escapeHtml(r.Email)}</td><td>${r.TotalPedidosRealizados}</td><td class="price">${currency(r.MontoTotalGastado)}</td><td>${dateText(r.FechaUltimoPedido)}</td></tr>`).join('') +
       '</tbody></table>';
+    return vista;
   }
 
   function tablaRendimiento(rows) {
-    if (!rows.length) return '<p class="subtle">Sin pedidos en el rango seleccionado.</p>';
+    const columnas = [['Estado', r => r.Estado], ['Pedidos', r => r.CantidadPedidos], ['Valor total', r => r.ValorTotalPedidos], ['Promedio', r => r.PromedioValorPedido], ['Primer pedido', r => r.PrimerPedidoEnRango], ['Último pedido', r => r.UltimoPedidoEnRango]];
+    const vista = { titulo: 'Rendimiento de pedidos', nombre: 'LavaFacil_rendimiento_pedidos', filas: rows, columnas, html: '' };
+    if (!rows.length) { vista.html = '<p class="subtle">Sin pedidos en el rango seleccionado.</p>'; return vista; }
     const totalPedidos = rows.reduce((s, r) => s + Number(r.CantidadPedidos), 0);
     const totalValor = rows.reduce((s, r) => s + Number(r.ValorTotalPedidos), 0);
-    return `<div class="report-summary">Estados: ${rows.length} · Pedidos totales: ${totalPedidos} · Valor total: ${currency(totalValor)}</div>` +
+    const orden = [...rows].sort((a, b) => Number(b.CantidadPedidos) - Number(a.CantidadPedidos));
+    vista.html = `<div class="report-chart">${graficoDona(orden.map(r => ({ etiqueta: r.Estado, valor: Number(r.CantidadPedidos) })), { formato: v => String(v), unidad: 'pedidos' })}</div>` +
+      `<div class="report-summary">Estados: ${rows.length} · Pedidos totales: ${totalPedidos} · Valor total: ${currency(totalValor)}</div>` +
       `<table><thead><tr><th>Estado</th><th>Pedidos</th><th>Valor Total</th><th>Promedio</th><th>Primer Pedido</th><th>Último Pedido</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td>${r.CantidadPedidos}</td><td class="price">${currency(r.ValorTotalPedidos)}</td><td class="price">${currency(r.PromedioValorPedido)}</td><td>${dateText(r.PrimerPedidoEnRango)}</td><td>${dateText(r.UltimoPedidoEnRango)}</td></tr>`).join('') +
       '</tbody></table>';
+    return vista;
   }
 
   function tablaInventario(rows) {
-    if (!rows.length) return '<p class="subtle">Sin insumos registrados.</p>';
-    const alertas = rows.filter(r => r.EstadoStock.includes('ALERTA')).length;
-    return `<div class="report-summary">Insumos: ${rows.length} · ${alertas} con stock bajo</div>` +
+    const columnas = [['Insumo', r => r.Insumo], ['Stock actual', r => r.StockActual], ['Unidad', r => r.UnidadMedida], ['Stock mínimo', r => r.StockMinimo], ['Actualizado', r => r.FechaActualizacion], ['Estado', r => r.EstadoStock]];
+    const vista = { titulo: 'Inventario y stock', nombre: 'LavaFacil_inventario_stock', filas: rows, columnas, html: '' };
+    if (!rows.length) { vista.html = '<p class="subtle">Sin insumos registrados.</p>'; return vista; }
+    const alertas = rows.filter(r => r.EstadoStock.includes('ALERTA'));
+    const orden = [...rows].sort((a, b) => Number(b.EstadoStock.includes('ALERTA')) - Number(a.EstadoStock.includes('ALERTA')) || Number(b.StockActual) - Number(a.StockActual)).slice(0, 12);
+    vista.html = `<div class="report-chart">${graficoBarras(orden.map(r => ({ etiqueta: r.Insumo, valor: Number(r.StockActual), marca: Number(r.StockMinimo), alerta: r.EstadoStock.includes('ALERTA'), detalle: `mínimo ${Number(r.StockMinimo).toFixed(2)}` })), { formato: v => Number(v).toFixed(2) })}</div>` +
+      `<div class="report-summary">Insumos: ${rows.length} · ${alertas.length} con stock bajo · Línea punteada = stock mínimo</div>` +
       `<table><thead><tr><th>Insumo</th><th>Stock Actual</th><th>Unidad</th><th>Stock Mínimo</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td>${escapeHtml(r.Insumo)}</td><td>${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td>${Number(r.StockMinimo).toFixed(2)}</td><td>${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +
       '</tbody></table>';
+    return vista;
   }
 
-  $('#btn-ventas').onclick = () => cargar('reportes/ventas', tablaVentas);
-  $('#btn-top-clientes').onclick = () => cargar('reportes/top-clientes', tablaTopClientes);
-  $('#btn-rendimiento').onclick = () => cargar('reportes/rendimiento-pedidos', tablaRendimiento);
-  $('#btn-inventario').onclick = () => cargar('reportes/inventario', tablaInventario);
+  $('#btn-ventas').onclick = e => cargar('reportes/ventas', tablaVentas, e.currentTarget);
+  $('#btn-top-clientes').onclick = e => cargar('reportes/top-clientes', tablaTopClientes, e.currentTarget);
+  $('#btn-rendimiento').onclick = e => cargar('reportes/rendimiento-pedidos', tablaRendimiento, e.currentTarget);
+  $('#btn-inventario').onclick = e => cargar('reportes/inventario', tablaInventario, e.currentTarget);
 }
