@@ -58,6 +58,14 @@ Abrir `04_Reportes/LavaFacil.pbix` con Power BI Desktop. Los parámetros
 `pServidor`, `pBaseDatos`, `pFechaInicio`, `pFechaFin`, `pTopN` y `pUmbral`
 están documentados en `04_Reportes/Guia_demostracion_LavaFacil.txt`.
 
+> **Antes de presentar**, seguir `04_Reportes/ACTUALIZAR_CONEXION_POWERBI.txt`:
+> el modelo guardado aún apunta al servidor de la laptop y hay que cambiarlo a
+> `madrenzo.tail8f3798.ts.net,1433`.
+
+Los mismos 4 reportes están disponibles dentro del sitio, en `/#reportes`
+(requiere iniciar sesión como empleado o administrador): cada uno muestra
+gráfico SVG, tabla y botón **Descargar CSV** con el rango de fechas aplicado.
+
 ## Verificación rápida
 
 | Comprobación | Resultado esperado |
