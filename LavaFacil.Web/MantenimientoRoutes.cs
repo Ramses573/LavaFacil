@@ -39,7 +39,8 @@ static class MantenimientoRoutes
         app.MapGet("/api/public/servicios", async (Database db) => await db.Call("app_ServiciosPublicos", Array.Empty<SqlParameter>()));
 
         api.MapGet("/empresa", async (HttpContext ctx, Database db) =>
-            await db.Call("app_EmpresaPublica", Array.Empty<SqlParameter>()));
+            await db.Call("app_EmpresaPublica", Array.Empty<SqlParameter>()))
+            .RequireAuthorization(p => p.RequireRole("Administrador"));
         api.MapPost("/empresa", async (EmpresaInput input, HttpContext ctx, Database db) =>
             await db.Call("app_GuardarEmpresa", new[] {
                 Database.Id(ctx),
