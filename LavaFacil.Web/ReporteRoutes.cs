@@ -3,7 +3,9 @@ using Microsoft.Data.SqlClient;
 
 /// <summary>
 /// Rutas de reportes del Proyecto 3: 4 SPs con parámetros de filtrado.
-/// Acceso autenticado (requiere login). Cada SP se proyecta a un contrato
+/// Solo personal (Empleado/Administrador) por política de autorización: un cliente
+/// recibe 403. Los SPs se dejan sin parámetro de usuario para que Power BI pueda
+/// ejecutarlos con una cuenta de solo lectura. Cada SP se proyecta a un contrato
 /// tipado (ver ReporteDtos.cs) en lugar de devolver filas sin tipo.
 /// </summary>
 static class ReporteRoutes
@@ -32,7 +34,7 @@ static class ReporteRoutes
             await Ejecutar(db, "SP_Reporte_VentasPorServicio", new[] {
                 Date("FechaInicio", desde),
                 Date("FechaFin", hasta)
-            }, VentasPorServicio.From));
+            }, VentasPorServicio.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
 
         // ---------- REPORTE 2: Top Clientes (Fidelización) ----------
         api.MapGet("/reportes/top-clientes", async (HttpContext ctx, Database db, int? top, DateOnly? desde, DateOnly? hasta) =>
@@ -40,19 +42,19 @@ static class ReporteRoutes
                 Int("TopN", top ?? 10),
                 Date("FechaInicio", desde),
                 Date("FechaFin", hasta)
-            }, TopCliente.From));
+            }, TopCliente.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
 
         // ---------- REPORTE 3: Rendimiento de Pedidos por Estado ----------
         api.MapGet("/reportes/rendimiento-pedidos", async (HttpContext ctx, Database db, DateOnly? desde, DateOnly? hasta) =>
             await Ejecutar(db, "SP_Reporte_RendimientoPedidos", new[] {
                 Date("FechaInicio", desde),
                 Date("FechaFin", hasta)
-            }, RendimientoPedido.From));
+            }, RendimientoPedido.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
 
         // ---------- REPORTE 4: Control de Inventario y Stock ----------
         api.MapGet("/reportes/inventario", async (HttpContext ctx, Database db, int? umbral) =>
             await Ejecutar(db, "SP_Reporte_InventarioStock", new[] {
                 Int("UmbralAlerta", umbral ?? 10)
-            }, InventarioStock.From));
+            }, InventarioStock.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
     }
 }

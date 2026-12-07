@@ -264,6 +264,8 @@ Marcar cada casilla al ejecutarla. Datos de referencia al final.
 - [ ] Empleado que escribe `#empresa` o `#users` es redirigido a `#admin`.
 - [ ] Sin sesión, llamar `/api/orders` responde **401**.
 - [ ] `POST` sin `X-CSRF-TOKEN` responde **400** (token inválido) y el cambio no se aplica.
+- [ ] Cliente que llama `/api/reportes/ventas`, `/api/reportes/top-clientes`, `/api/reportes/rendimiento-pedidos` o `/api/reportes/inventario` recibe **403**.
+- [ ] Empleado que llama `/api/empresa` recibe **403**; la información pública sale por `/api/public/empresa`.
 
 ### Fase 8 — Reportes en la web
 
@@ -320,10 +322,25 @@ Marcar cada casilla al ejecutarla. Datos de referencia al final.
 | | | 4 | | |
 | | | 5 | | |
 | | | 6 | | |
-| | | 7 | | |
+| 2026-12-07 | DT-RAMSES | 7 | PASS | 16/16 en matriz de permisos + 43/43 API |
 | | | 8 | | |
 | | | 9 | | |
-| | | 10 | | |
+| 2026-12-07 | DT-RAMSES | 10 | PASS | Build 0 errores; 16/16 pruebas PDF |
+
+### 6.1 Corrida automática del 7 de diciembre de 2026
+
+Dos scripts PowerShell contra `http://127.0.0.1:5088` con cuentas temporales
+(`qa_admin_tmp`, `qa_emp_tmp`, `qa_cliente_tmp`, eliminadas al terminar):
+
+| Bloque | Casos | Resultado |
+|---|---|---|
+| API completa (bootstrap, CSRF, 4 reportes, alta/pago/estado/baja de pedido, inventario, permisos de cliente, estáticos) | 43 | **43 PASS / 0 FAIL** |
+| Matriz de permisos (cliente / empleado / administrador) | 16 | **16 PASS / 0 FAIL** |
+| `dotnet build -c Release` | — | 0 errores |
+| `Tests/ComprobantePdf.Pruebas` | 16 | 16 PASS / 0 FAIL |
+
+Al finalizar se restauró la base oficial: 8 pedidos, ₡33.850, 7 insumos,
+7 usuarios, sin cuentas `qa_*` ni pedidos de prueba.
 
 ---
 
