@@ -101,6 +101,7 @@ Como cliente quiero consultar mis pedidos anteriores.
 - `#orders` muestra solo los pedidos del cliente autenticado.
 - Se puede filtrar por fecha y estado.
 - El empleado ve todos los pedidos y puede filtrar por cliente o cédula.
+- El personal abre el **Historial** de un cliente desde `#clients` (`#client-history`) y ve sus pedidos, pagos y recolecciones.
 
 **HU-11 — Seguimiento del estado**
 Como cliente quiero saber en qué va mi pedido.
@@ -124,6 +125,7 @@ Como empleado quiero un punto de entrada con todas las tareas.
 Como empleado quiero mantener los datos de los clientes.
 - Listar, buscar, crear, editar y desactivar clientes.
 - La baja es lógica (no borra el historial).
+- Cada cliente tiene un botón **Historial** que muestra pedidos, pagos y recolecciones, con el total facturado y el total pagado.
 
 **HU-15 — Mantenimiento de empleados**
 Como empleado quiero administrar el personal.
@@ -224,6 +226,7 @@ Marcar cada casilla al ejecutarla. Datos de referencia al final.
 - [ ] Login con clave errónea muestra mensaje y no inicia sesión.
 - [ ] Login correcto muestra `#home` con las opciones del rol.
 - [ ] `#profile` muestra cédula, teléfono, correo y dirección.
+- [ ] El acceso **Cambiar clave** de `#home` abre `#profile` con el campo de clave enfocado.
 - [ ] Avatar y tema se guardan y persisten tras recargar (F5).
 - [ ] Cambio de clave con la clave actual incorrecta es rechazado.
 - [ ] Cambio de clave correcto cierra la sesión y permite entrar con la nueva.
@@ -246,6 +249,7 @@ Marcar cada casilla al ejecutarla. Datos de referencia al final.
 - [ ] `#promotions` crea una promoción vigente y se aplica en un pedido nuevo.
 - [ ] `#collections` registra una recolección y se puede marcar completada.
 - [ ] `#payments` registra un pago; un monto mayor al total del pedido es rechazado.
+- [ ] `#clients` → **Historial** abre `#client-history` con pedidos, pagos y recolecciones; los totales facturado y pagado coinciden con los filtros del mismo cliente.
 - [ ] `#services` (staff) crea un servicio, lo edita y lo desactiva.
 
 ### Fase 6 — Administración
@@ -323,6 +327,8 @@ Marcar cada casilla al ejecutarla. Datos de referencia al final.
 | | | 5 | | |
 | | | 6 | | |
 | 2026-12-07 | DT-RAMSES | 7 | PASS | 16/16 en matriz de permisos + 43/43 API |
+| 2026-12-08 | DT-RAMSES | 3 | PASS | Acceso directo **Cambiar clave** desde `#home` con foco en el formulario |
+| 2026-12-08 | DT-RAMSES | 5 | PASS | Historial por cliente: pedidos, pagos y recolecciones |
 | | | 8 | | |
 | | | 9 | | |
 | 2026-12-07 | DT-RAMSES | 10 | PASS | Build 0 errores; 16/16 pruebas PDF |
@@ -341,6 +347,24 @@ Dos scripts PowerShell contra `http://127.0.0.1:5088` con cuentas temporales
 
 Al finalizar se restauró la base oficial: 8 pedidos, ₡33.850, 7 insumos,
 7 usuarios, sin cuentas `qa_*` ni pedidos de prueba.
+
+### 6.2 Corrida automática del 8 de diciembre de 2026
+
+Se agregaron el acceso directo **Cambiar clave** en `#home` y la pantalla
+`#client-history`. Se validaron contra `http://127.0.0.1:5088` con las mismas
+cuentas temporales (eliminadas al terminar):
+
+| Bloque | Casos | Resultado |
+|---|---|---|
+| Historial por cliente + accesos directos (estáticos y asociación por `IdPedido`) | 15 | **15 PASS / 0 FAIL** |
+| Regresión (bootstrap, cabeceras, 401, CSRF, 4 reportes, empresa, lecturas y reglas de pago) | 35 | **35 PASS / 0 FAIL** |
+| `dotnet build -c Release` | — | 0 errores |
+
+También se corrigió el arranque: los logs se escriben solo en consola porque el
+proveedor de EventLog de Windows devolvía 500 en `/api/bootstrap` cuando el
+usuario no podía escribir en el origen `.NET Runtime`.
+
+Base restaurada: 8 pedidos, ₡33.850, 5 pagos, 7 usuarios, sin cuentas `qa_*`.
 
 ---
 
