@@ -159,6 +159,7 @@ async function extendProfile(version){
   state.preferences=result.rows[0];const p=state.preferences;applyPreferences(p);
   $('.profile-summary').insertAdjacentHTML('beforeend',`<p class="bio">${escapeHtml(p.Biografia)}</p>`);
   $('.page').insertAdjacentHTML('beforeend',`<section class="card form-card profile-extra"><h2>Personaliza tu perfil</h2><form id="preferences-form" class="form-grid"><label>Avatar<select name="avatar">${opts(['Iniciales','Burbuja','Gota','Camisa','Flor'],p.Avatar)}</select></label><label>Colores del aplicativo<select name="theme">${opts(['Oceano','Bosque','Violeta'],p.Tema)}</select></label><label class="full">Acerca de mí<textarea name="bio" maxlength="200">${escapeHtml(p.Biografia)}</textarea></label>${!isStaff()?`<label class="full">Dirección<textarea name="address" maxlength="250">${escapeHtml(p.Direccion)}</textarea></label>`:''}<div class="form-error full" role="alert" hidden></div><div class="form-actions full"><button class="button primary" type="submit">Guardar personalización</button></div></form></section><section class="card form-card profile-extra"><h2>Cambiar contraseña</h2><form id="password-form" class="form-grid"><label>Contraseña actual<input type="password" name="currentPassword" required maxlength="255" autocomplete="current-password"></label><label>Nueva contraseña<input type="password" name="newPassword" required minlength="10" maxlength="255" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input type="password" name="confirmPassword" required minlength="10" maxlength="255" autocomplete="new-password"></label><p class="subtle">Al menos 10 caracteres. Al guardar, tendrás que iniciar sesión nuevamente en este navegador.</p><div class="form-error full" role="alert" hidden></div><div class="form-actions full"><button class="button primary" type="submit">Cambiar contraseña</button></div></form></section>`);
+  if(state.focusPassword){state.focusPassword=false;const seccion=$('#password-form');if(seccion){seccion.scrollIntoView({behavior:'smooth',block:'center'});const campo=seccion.querySelector('input');if(campo)campo.focus();}}
   bindForm($('#preferences-form'),async v=>{const saved=await request('preferences',v);if(version!==state.routeVersion)return;state.preferences=saved.rows[0];applyPreferences(state.preferences);$('.bio').textContent=state.preferences.Biografia;notify('Personalización guardada');});
   bindForm($('#password-form'),async v=>{
     if(v.newPassword!==v.confirmPassword)throw new Error('Las contraseñas nuevas no coinciden.');
@@ -351,4 +352,56 @@ async function showReportes(version) {
   $('#btn-top-clientes').onclick = e => cargar('reportes/top-clientes', tablaTopClientes, e.currentTarget);
   $('#btn-rendimiento').onclick = e => cargar('reportes/rendimiento-pedidos', tablaRendimiento, e.currentTarget);
   $('#btn-inventario').onclick = e => cargar('reportes/inventario', tablaInventario, e.currentTarget);
+}
+
+/* --- Historial de actividad por cliente (personal) --- */
+async function showClientHistory(version) {
+  const cliente = state.historyClient;
+  if (!cliente) {
+    page('Historial de cliente', 'Pedidos, pagos y recolecciones de un cliente', '<a href="#clients" class="button light">Volver a clientes</a>',
+      '<section class="card"><p>Selecciona un cliente en <a href="#clients">Clientes</a> y usa el botón <strong>Historial</strong>.</p></section>');
+    return;
+  }
+  page(`Historial de ${cliente.name}`, `Cédula ${cliente.cedula} · pedidos, pagos y recolecciones`, '<a href="#clients" class="button light">Volver a clientes</a>',
+    '<section class="card" id="history-body"><p>Consultando historial…</p></section>');
+  let resultados;
+  try {
+    resultados = await Promise.allSettled([request('orders'), request('payments'), request('collections')]);
+  } catch (error) {
+    if (version === state.routeVersion) { failConnection(error); $('#history-body').innerHTML = '<p>No se pudo consultar el historial. Vuelve a intentarlo.</p>'; }
+    return;
+  }
+  if (version !== state.routeVersion) return;
+  const [pedidosR, pagosR, recoleccionesR] = resultados;
+  const pedidos = pedidosR.status === 'fulfilled' ? pedidosR.value.rows.filter(r => String(r.IdCliente) === String(cliente.id)) : [];
+  const idsPedido = new Set(pedidos.map(r => String(r.IdPedido)));
+  const pagos = pagosR.status === 'fulfilled' ? pagosR.value.rows.filter(r => idsPedido.has(String(r.IdPedido))) : [];
+  const recolecciones = recoleccionesR.status === 'fulfilled' ? recoleccionesR.value.rows.filter(r => idsPedido.has(String(r.IdPedido))) : [];
+  const sinAcceso = [];
+  if (pagosR.status !== 'fulfilled') sinAcceso.push('pagos');
+  if (recoleccionesR.status !== 'fulfilled') sinAcceso.push('recolecciones');
+
+  const facturado = pedidos.reduce((suma, r) => suma + Number(r.Total || 0), 0);
+  const pagado = pagos.filter(r => r.EstadoPago === 'Pagado').reduce((suma, r) => suma + Number(r.Monto || 0), 0);
+  const stat = (etiqueta, valor) => `<section class="card stat"><p class="stat-label">${etiqueta}</p><div class="stat-line"><strong class="stat-value">${valor}</strong></div></section>`;
+
+  const tablaPedidos = pedidos.length
+    ? `<table><thead><tr><th>Pedido</th><th>Fecha</th><th>Estado</th><th>Servicios</th><th>Total</th></tr></thead><tbody>${pedidos.map(r => `<tr><td>#${r.IdPedido}</td><td>${dateText(r.FechaPedido)}</td><td><span class="badge ${r.Estado === 'Cancelado' ? 'danger' : ''}">${escapeHtml(r.Estado)}</span></td><td>${escapeHtml(r.Servicios)}</td><td class="price">${currency(r.Total)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="table-empty">Este cliente no tiene pedidos registrados.</p>';
+
+  const tablaPagos = pagos.length
+    ? `<table><thead><tr><th>Pago</th><th>Fecha</th><th>Pedido</th><th>Método</th><th>Estado</th><th>Monto</th></tr></thead><tbody>${pagos.map(r => `<tr><td>#${r.IdPago}</td><td>${dateText(r.FechaPago)}</td><td>#${r.IdPedido}</td><td>${escapeHtml(r.MetodoPago)}</td><td><span class="badge ${r.EstadoPago === 'Anulado' ? 'danger' : ''}">${escapeHtml(r.EstadoPago)}</span></td><td class="price">${currency(r.Monto)}</td></tr>`).join('')}</tbody></table>`
+    : `<p class="table-empty">${pagosR.status === 'fulfilled' ? 'Este cliente no tiene pagos registrados.' : 'No se pudieron consultar los pagos.'}</p>`;
+
+  const tablaRecolecciones = recolecciones.length
+    ? `<table><thead><tr><th>Recolección</th><th>Fecha</th><th>Pedido</th><th>Dirección</th><th>Estado</th></tr></thead><tbody>${recolecciones.map(r => `<tr><td>#${r.IdRecoleccion}</td><td>${dateText(r.FechaProgramada)}</td><td>#${r.IdPedido}</td><td>${escapeHtml(r.Direccion)}</td><td><span class="badge ${r.Estado === 'Cancelada' ? 'danger' : ''}">${escapeHtml(r.Estado)}</span></td></tr>`).join('')}</tbody></table>`
+    : `<p class="table-empty">${recoleccionesR.status === 'fulfilled' ? 'Este cliente no tiene recolecciones registradas.' : 'No se pudieron consultar las recolecciones.'}</p>`;
+
+  $('#history-body').outerHTML = `
+    <div class="stats">${stat('Pedidos', pedidos.length)}${stat('Facturado', currency(facturado))}${stat('Pagado', currency(pagado))}${stat('Recolecciones', recolecciones.length)}</div>
+    <section class="card table-card"><h2>Pedidos</h2>${tablaPedidos}</section>
+    <section class="card table-card section-gap"><h2>Pagos</h2>${tablaPagos}</section>
+    <section class="card table-card section-gap"><h2>Recolecciones</h2>${tablaRecolecciones}</section>
+    ${sinAcceso.length ? `<p class="subtle">No se pudieron consultar: ${sinAcceso.join(' y ')}.</p>` : ''}
+    <p class="footer-status"></p>`;
 }
