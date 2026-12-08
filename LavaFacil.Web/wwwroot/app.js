@@ -1,7 +1,7 @@
 'use strict';
 const $ = (selector, root = document) => root.querySelector(selector);
 const app = $('#app');
-const state = { token: '', user: null, configured: false, needsAccount: false, connection: null, offline: false, clients: [], profile: null, change: '', routeVersion: 0, mail: null, mailReady: false, correoConfigurado: false, mantenimientosReady: false, landing: false, activacionPendiente: false, correoVerificado: true };
+const state = { token: '', user: null, configured: false, needsAccount: false, connection: null, offline: false, clients: [], profile: null, change: '', historyClient: null, focusPassword: false, routeVersion: 0, mail: null, mailReady: false, correoConfigurado: false, mantenimientosReady: false, landing: false, activacionPendiente: false, correoVerificado: true };
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
 const currency = value => new Intl.NumberFormat('es-CR', { style:'currency', currency:'CRC', maximumFractionDigits:0 }).format(value);
 const isStaff = () => ['Empleado', 'Administrador'].includes(state.user?.role);
@@ -107,7 +107,8 @@ function showSignup() {
   });
 }
 async function showHome(version) {
-  page('Panel de inicio', 'Gestión de servicios de lavandería', '', `<div class="stats"><section class="card stat"><p class="stat-label">Servicios disponibles</p><div class="stat-line"><strong id="service-count" class="stat-value">—</strong><span class="stat-icon" aria-hidden="true">♧</span></div></section>${isStaff() ? '<section class="card stat"><p class="stat-label">Clientes registrados</p><div class="stat-line"><strong id="client-count" class="stat-value">—</strong><span class="stat-icon" aria-hidden="true">♙</span></div></section>' : '<section class="card stat"><p class="stat-label">Tu cuenta</p><div class="stat-line"><strong class="status-text">Cliente</strong><span class="stat-icon" aria-hidden="true">♙</span></div></section>'}<section class="card stat"><p class="stat-label">Conexión disponible</p><div class="stat-line"><strong id="available" class="status-text">Pendiente</strong><span class="stat-icon" aria-hidden="true">⌁</span></div></section></div><div class="home-bottom"><section class="card actions-card"><a href="#services" class="button primary"><span class="action-icon" aria-hidden="true">⌕</span> Consultar servicios</a><a href="${isStaff() ? '#register' : '#profile'}" class="button mint"><span class="action-icon" aria-hidden="true">♙</span> ${isStaff() ? 'Registrar cliente' : 'Mi perfil'}</a></section>${statusCard()}</div>`);
+  page('Panel de inicio', 'Gestión de servicios de lavandería', '', `<div class="stats"><section class="card stat"><p class="stat-label">Servicios disponibles</p><div class="stat-line"><strong id="service-count" class="stat-value">—</strong><span class="stat-icon" aria-hidden="true">♧</span></div></section>${isStaff() ? '<section class="card stat"><p class="stat-label">Clientes registrados</p><div class="stat-line"><strong id="client-count" class="stat-value">—</strong><span class="stat-icon" aria-hidden="true">♙</span></div></section>' : '<section class="card stat"><p class="stat-label">Tu cuenta</p><div class="stat-line"><strong class="status-text">Cliente</strong><span class="stat-icon" aria-hidden="true">♙</span></div></section>'}<section class="card stat"><p class="stat-label">Conexión disponible</p><div class="stat-line"><strong id="available" class="status-text">Pendiente</strong><span class="stat-icon" aria-hidden="true">⌁</span></div></section></div><div class="home-bottom"><section class="card actions-card"><a href="#services" class="button primary"><span class="action-icon" aria-hidden="true">⌕</span> Consultar servicios</a><a href="${isStaff() ? '#register' : '#profile'}" class="button mint"><span class="action-icon" aria-hidden="true">♙</span> ${isStaff() ? 'Registrar cliente' : 'Mi perfil'}</a><a href="#profile" class="button light" id="home-change-password"><span class="action-icon" aria-hidden="true">✻</span> Cambiar clave</a></section>${statusCard()}</div>`);
+  const pwdLink = $('#home-change-password'); if (pwdLink) pwdLink.onclick = () => { state.focusPassword = true; };
   try {
     const result = await request('home'); if (version !== state.routeVersion) return;
     recordConnection(result); $('#service-count').textContent = result.rows[0].ServiciosActivos;
@@ -161,7 +162,13 @@ async function showClients(version) {
   function draw() {
     const term = $('#client-search').value.trim().toLocaleLowerCase('es');
     const rows = state.clients.filter(row => `${row.Nombre} ${row.Apellidos} ${row.Cedula} ${row.Email}`.toLocaleLowerCase('es').includes(term));
-    $('#clients-body').innerHTML = rows.length ? rows.map(row => `<tr><td class="name-cell">${escapeHtml(row.Nombre)} ${escapeHtml(row.Apellidos)}<p class="subtle">${escapeHtml(row.Direccion||'Sin dirección')}</p></td><td>${escapeHtml(row.Cedula)}</td><td>${escapeHtml(row.Telefono)}</td><td>${escapeHtml(row.Email)}</td><td><span class="badge ${row.Activo ? '' : 'inactive'}">${row.Activo ? 'Activo' : 'Inactivo'}</span></td><td><div class="inline-actions"><button class="button light small edit-client" data-id="${row.IdCliente}">Editar</button><button class="button light small status-client" data-id="${row.IdCliente}">${row.Activo?'Desactivar':'Activar'}</button><button class="button danger small delete-client" data-id="${row.IdCliente}">Eliminar</button></div></td></tr>`).join('') : '<tr><td colspan="6" class="table-empty">No hay clientes que mostrar.</td></tr>';
+    $('#clients-body').innerHTML = rows.length ? rows.map(row => `<tr><td class="name-cell">${escapeHtml(row.Nombre)} ${escapeHtml(row.Apellidos)}<p class="subtle">${escapeHtml(row.Direccion||'Sin dirección')}</p></td><td>${escapeHtml(row.Cedula)}</td><td>${escapeHtml(row.Telefono)}</td><td>${escapeHtml(row.Email)}</td><td><span class="badge ${row.Activo ? '' : 'inactive'}">${row.Activo ? 'Activo' : 'Inactivo'}</span></td><td><div class="inline-actions"><button class="button light small history-client" data-id="${row.IdCliente}">Historial</button><button class="button light small edit-client" data-id="${row.IdCliente}">Editar</button><button class="button light small status-client" data-id="${row.IdCliente}">${row.Activo?'Desactivar':'Activar'}</button><button class="button danger small delete-client" data-id="${row.IdCliente}">Eliminar</button></div></td></tr>`).join('') : '<tr><td colspan="6" class="table-empty">No hay clientes que mostrar.</td></tr>';
+    document.querySelectorAll('.history-client').forEach(button=>button.onclick=()=>{
+      const row=state.clients.find(r=>r.IdCliente===Number(button.dataset.id));
+      if(!row)return;
+      state.historyClient={id:row.IdCliente,name:`${row.Nombre} ${row.Apellidos}`,cedula:row.Cedula};
+      if(location.hash==='#client-history')showClientHistory(state.routeVersion);else location.hash='client-history';
+    });
     document.querySelectorAll('.edit-client').forEach(button=>button.onclick=()=>editor(state.clients.find(row=>row.IdCliente===Number(button.dataset.id))));
     document.querySelectorAll('.status-client').forEach(button=>button.onclick=()=>changeStatus(state.clients.find(row=>row.IdCliente===Number(button.dataset.id))).catch(error=>displayError(error.message)));
     document.querySelectorAll('.delete-client').forEach(button=>button.onclick=()=>remove(state.clients.find(row=>row.IdCliente===Number(button.dataset.id))));
@@ -212,7 +219,7 @@ async function route() {
     catch { /* La pantalla seleccionada presenta el error de conexión si continúa. */ }
   }
   if ((routeName === 'clients' || routeName === 'register') && !isStaff()) { location.hash = 'home'; notify('Esta función está disponible para empleados y administradores.'); return; }
-  if (['admin','employees','users','inventory','promotions','collections','payments','empresa','reportes'].includes(routeName)) {
+  if (['admin','employees','users','inventory','promotions','collections','payments','empresa','reportes','client-history'].includes(routeName)) {
     if (!isStaff()) { location.hash = 'home'; notify('Esta función está disponible para empleados y administradores.'); return; }
     if (!state.mantenimientosReady) { location.hash = 'home'; notify('Los mantenimientos están pendientes de activar. Ejecuta SQL/06_Mantenimientos.sql en LavaFacil.'); return; }
     if (['users','empresa'].includes(routeName) && !isAdmin()) { location.hash = 'admin'; notify('Solo los administradores pueden hacer esto.'); return; }
@@ -224,6 +231,7 @@ async function route() {
     case 'client-account': if(isAdmin()) await showClientAccount(version); else { location.hash='home'; notify('Solo administradores pueden crear cuentas.'); } break;
     case 'verificar': if (!state.mailReady) { location.hash = 'home'; notify('La verificación por correo no está disponible en esta instalación.'); } else showVerify(); break;
     case 'clients': await showClients(version); break;
+    case 'client-history': await showClientHistory(version); break;
     case 'register': showRegister(); break;
     case 'profile': await showProfile(version); break;
     case 'admin': showAdminHub(version); break;

@@ -13,6 +13,10 @@ using System.Runtime.Versioning;
 [assembly: SupportedOSPlatform("windows")]
 
 var builder = WebApplication.CreateBuilder(args);
+// Log solo a consola: el proveedor de EventLog de Windows falla si el usuario
+// no puede escribir en el origen '.NET Runtime' y convertía un aviso en error 500.
+builder.Logging.ClearProviders();
+builder.Logging.AddSimpleConsole();
 builder.WebHost.UseUrls(builder.Configuration["Urls"] ?? "http://127.0.0.1:5088");
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o => {
     o.Cookie.Name = "LavaFacil.Session";
@@ -53,9 +57,11 @@ app.Use(async (ctx, next) => {
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     ctx.Response.Headers["Referrer-Policy"] = "same-origin";
     ctx.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'";
-    ctx.Response.Headers.CacheControl = "no-store";
     try {
+        // Antiforgery fija sus propias cabeceras de no-cache; se valida antes de
+        // escribir Cache-Control para no disparar el aviso de sobreescritura.
         if (HttpMethods.IsPost(ctx.Request.Method)) await ctx.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(ctx);
+        ctx.Response.Headers.CacheControl = "no-store";
         await next();
     } catch (AntiforgeryValidationException) { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { error = "La sesión del formulario venció. Recarga la página." }); }
     catch (SqlException ex) { ctx.Response.StatusCode = ex.Number == 50100 ? 403 : ex.Number == 50104 ? 404 : ex.Number >= 50000 ? 400 : 503; await ctx.Response.WriteAsJsonAsync(new { error = DbErrors.Message(ex) }); }
