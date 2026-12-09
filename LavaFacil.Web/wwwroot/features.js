@@ -246,6 +246,7 @@ async function showReportes(version) {
       <button type="button" class="button mint" id="btn-top-clientes">Top Clientes</button>
       <button type="button" class="button light" id="btn-rendimiento">Rendimiento Pedidos</button>
       <button type="button" class="button light" id="btn-inventario">Inventario / Stock</button>
+      <button type="button" class="button light" id="btn-crecimiento">Análisis de Crecimiento</button>
     </section>
     <section class="card table-card report-output" id="report-output">
       <p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>
@@ -352,6 +353,80 @@ async function showReportes(version) {
   $('#btn-top-clientes').onclick = e => cargar('reportes/top-clientes', tablaTopClientes, e.currentTarget);
   $('#btn-rendimiento').onclick = e => cargar('reportes/rendimiento-pedidos', tablaRendimiento, e.currentTarget);
   $('#btn-inventario').onclick = e => cargar('reportes/inventario', tablaInventario, e.currentTarget);
+
+  /* --- Reporte 5: Análisis de crecimiento (3 consultas analíticas) --- */
+  function tablaCrecimiento(rows) {
+    const columnas = [['Periodo', r => r.Periodo], ['Pedidos', r => r.Pedidos], ['Clientes', r => r.Clientes], ['Ingresos', r => r.Ingresos], ['Ticket promedio', r => r.TicketPromedio], ['Mes anterior', r => r.IngresosMesAnterior], ['Variación %', r => r.VariacionPorcentual], ['Acumulado', r => r.IngresoAcumulado]];
+    const vista = { titulo: 'Crecimiento mensual', nombre: 'LavaFacil_crecimiento_mensual', filas: rows, columnas, html: '' };
+    if (!rows.length) { vista.html = '<p class="subtle">Sin pedidos en el rango seleccionado.</p>'; return vista; }
+    const totales = rows.reduce((s, r) => s + Number(r.Ingresos), 0);
+    const mejor = rows.reduce((a, b) => (Number(b.VariacionPorcentual) || 0) > (Number(a.VariacionPorcentual) || 0) ? b : a, rows[0]);
+    const peor = rows.reduce((a, b) => (Number(b.VariacionPorcentual) || 0) < (Number(a.VariacionPorcentual) || 0) ? b : a, rows[0]);
+    vista.html = `<div class="report-chart">${graficoBarras(rows.map(r => ({
+        etiqueta: r.Periodo,
+        valor: Number(r.Ingresos),
+        detalle: r.VariacionPorcentual === null ? 'primer mes' : `${Number(r.VariacionPorcentual).toFixed(2)} % vs mes anterior`
+      })), { formato: v => currency(v) })}</div>` +
+      `<div class="report-summary">Meses: ${rows.length} · Ingreso acumulado: ${currency(totales)} · Mejor mes: ${escapeHtml(mejor.Periodo)} (${Number(mejor.VariacionPorcentual || 0).toFixed(2)} %) · Peor mes: ${escapeHtml(peor.Periodo)} (${Number(peor.VariacionPorcentual || 0).toFixed(2)} %)</div>` +
+      `<table><thead><tr><th>Periodo</th><th>Pedidos</th><th>Clientes</th><th>Ingresos</th><th>Ticket prom.</th><th>Mes anterior</th><th>Variación %</th><th>Acumulado</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${escapeHtml(r.Periodo)}</td><td>${r.Pedidos}</td><td>${r.Clientes}</td><td class="price">${currency(r.Ingresos)}</td><td class="price">${currency(r.TicketPromedio)}</td><td class="price">${r.IngresosMesAnterior === null ? '—' : currency(r.IngresosMesAnterior)}</td><td>${r.VariacionPorcentual === null ? '—' : `${Number(r.VariacionPorcentual).toFixed(2)} %`}</td><td class="price">${currency(r.IngresoAcumulado)}</td></tr>`).join('') +
+      '</tbody></table>';
+    return vista;
+  }
+
+  function bloqueParticipacion(rows) {
+    if (!rows.length) return '<p class="subtle">Sin servicios vendidos en el rango.</p>';
+    const corte = rows.find(r => Number(r.ParticipacionAcumulada) >= 80);
+    return `<h3>Participación por servicio (Pareto)</h3>` +
+      `<div class="report-summary">${corte ? `El ${corte.ParticipacionAcumulada}% del ingreso se explica con ${corte.Posicion} servicio(s); el resto aporta la diferencia.` : 'Todos los servicios participan del ingreso.'}</div>` +
+      `<table><thead><tr><th>#</th><th>Servicio</th><th>Cantidad</th><th>Ingreso</th><th>Pedidos</th><th>% part.</th><th>% acum.</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${r.Posicion}</td><td>${escapeHtml(r.Servicio)}</td><td>${Number(r.CantidadVendida).toFixed(2)}</td><td class="price">${currency(r.Ingreso)}</td><td>${r.Pedidos}</td><td>${Number(r.ParticipacionPorcentual).toFixed(2)} %</td><td>${Number(r.ParticipacionAcumulada).toFixed(2)} %</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  function bloqueReincidencia(rows) {
+    if (!rows.length) return '<p class="subtle">Sin clientes en el rango.</p>';
+    const vuelven = rows.filter(r => r.Segmento !== 'Una sola compra').reduce((s, r) => s + Number(r.Clientes), 0);
+    const total = rows.reduce((s, r) => s + Number(r.Clientes), 0);
+    return `<h3>Reincidencia de clientes</h3>` +
+      `<div class="report-summary">${vuelven} de ${total} clientes volvieron (${total ? (vuelven * 100 / total).toFixed(2) : '0'} %). Los segmentos Recurrente y VIP se calculan con CASE sobre la cantidad de pedidos.</div>` +
+      `<table><thead><tr><th>Segmento</th><th>Clientes</th><th>% cartera</th><th>Pedidos</th><th>Gasto total</th><th>Ticket prom.</th><th>Gasto prom./cliente</th><th>Días entre pedidos</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td><span class="badge">${escapeHtml(r.Segmento)}</span></td><td>${r.Clientes}</td><td>${Number(r.PorcentajeClientes).toFixed(2)} %</td><td>${r.Pedidos}</td><td class="price">${currency(r.GastoTotal)}</td><td class="price">${currency(r.TicketPromedio)}</td><td class="price">${currency(r.GastoPromedioPorCliente)}</td><td>${Number(r.DiasPromedioEntrePedidos).toFixed(2)}</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  async function cargarCrecimiento(boton) {
+    const box = $('#report-output');
+    document.querySelectorAll('#report-filter button').forEach(b => b.classList.toggle('is-active', b === boton));
+    box.innerHTML = '<p class="subtle">Consultando…</p>';
+    try {
+      const filtros = getFiltros();
+      const params = new URLSearchParams();
+      if (filtros.desde) params.set('desde', filtros.desde);
+      if (filtros.hasta) params.set('hasta', filtros.hasta);
+      const q = params.toString();
+      const [mensual, participacion, reincidencia] = await Promise.all([
+        request('reportes/crecimiento-mensual?' + q),
+        request('reportes/participacion-servicios?' + q),
+        request('reportes/reincidencia-clientes?' + q)
+      ]);
+      if (version !== state.routeVersion) return;
+      recordConnection(mensual);
+      $('#page-error').hidden = true;
+      const vista = tablaCrecimiento(mensual.rows);
+      const rango = [filtros.desde, filtros.hasta].filter(Boolean).join('_') || new Date().toISOString().slice(0, 10);
+      box.innerHTML = `<div class="report-tools"><span>Análisis de crecimiento · ${vista.filas.length} mes(es)</span><button type="button" class="button light" id="btn-csv">Descargar CSV</button></div>` +
+        vista.html +
+        `<div class="report-extra">${bloqueParticipacion(participacion.rows)}${bloqueReincidencia(reincidencia.rows)}</div>`;
+      const btnCsv = $('#btn-csv');
+      if (btnCsv) btnCsv.onclick = () => descargarCsv(`${vista.nombre}_${rango}.csv`, vista.columnas, vista.filas);
+    } catch (e) {
+      if (version === state.routeVersion) displayError(e.message, $('#page-error'));
+      box.innerHTML = '<p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>';
+    }
+  }
+
+  $('#btn-crecimiento').onclick = e => cargarCrecimiento(e.currentTarget);
 }
 
 /* --- Historial de actividad por cliente (personal) --- */

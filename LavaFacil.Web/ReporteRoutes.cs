@@ -56,5 +56,27 @@ static class ReporteRoutes
             await Ejecutar(db, "SP_Reporte_InventarioStock", new[] {
                 Int("UmbralAlerta", umbral ?? 10)
             }, InventarioStock.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
+
+        // ---------- REPORTE 5: Análisis de crecimiento ----------
+        // 5A: tendencia mensual con LAG() y acumulado.
+        api.MapGet("/reportes/crecimiento-mensual", async (HttpContext ctx, Database db, DateOnly? desde, DateOnly? hasta) =>
+            await Ejecutar(db, "SP_Reporte_CrecimientoMensual", new[] {
+                Date("FechaInicio", desde),
+                Date("FechaFin", hasta)
+            }, CrecimientoMensual.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
+
+        // 5B: participación por servicio con RANK() y acumulado (Pareto).
+        api.MapGet("/reportes/participacion-servicios", async (HttpContext ctx, Database db, DateOnly? desde, DateOnly? hasta) =>
+            await Ejecutar(db, "SP_Reporte_ParticipacionServicios", new[] {
+                Date("FechaInicio", desde),
+                Date("FechaFin", hasta)
+            }, ParticipacionServicio.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
+
+        // 5C: reincidencia por segmento de cliente.
+        api.MapGet("/reportes/reincidencia-clientes", async (HttpContext ctx, Database db, DateOnly? desde, DateOnly? hasta) =>
+            await Ejecutar(db, "SP_Reporte_ReincidenciaClientes", new[] {
+                Date("FechaInicio", desde),
+                Date("FechaFin", hasta)
+            }, ReincidenciaCliente.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
     }
 }

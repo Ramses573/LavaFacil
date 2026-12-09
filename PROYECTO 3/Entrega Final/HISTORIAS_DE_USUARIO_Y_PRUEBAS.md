@@ -408,6 +408,23 @@ de una transacción con `TRY/CATCH` y el rechazo no deja registro. Se actualizar
 `SQL/06_Mantenimientos.sql` y `01_Script_Base_Datos/LavaFacil_Final.sql`, y se
 regeneró `02_Backup/LavaFacil.bak` con la corrección aplicada.
 
+### 6.5 Reportes analíticos (quinto reporte)
+
+Se agregaron tres procedimientos de solo lectura para el botón **Análisis de
+Crecimiento** de la pantalla Reportes (`SQL/12_Reportes_Avanzados.sql`):
+
+| SP | Pregunta de negocio | Técnica |
+|---|---|---|
+| `SP_Reporte_CrecimientoMensual` | ¿Cuánto crecimos contra el mes anterior? | `LAG()` + `SUM() OVER` para el acumulado |
+| `SP_Reporte_ParticipacionServicios` | ¿Qué servicio sostiene el ingreso? | `RANK()` + % acumulado (Pareto) |
+| `SP_Reporte_ReincidenciaClientes` | ¿Cuántos clientes vuelven? | `CASE` por frecuencia + ventana sobre `COUNT(*)` |
+
+Con el volumen actual el Pareto muestra que 4 servicios concentran el 80,58 %
+del ingreso y la reincidencia da 54,64 % Recurrente, 35,71 % Ocasional, 7,50 %
+Una sola compra y 2,15 % VIP. Los tres endpoints (`/api/reportes/crecimiento-
+mensual`, `/participacion-servicios`, `/reincidencia-clientes`) exigen rol
+Empleado o Administrador y devuelven 401 sin sesión.
+
 ---
 
 ## 7. Notas
