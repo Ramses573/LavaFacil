@@ -366,6 +366,32 @@ usuario no podía escribir en el origen `.NET Runtime`.
 
 Base restaurada: 8 pedidos, ₡33.850, 5 pagos, 7 usuarios, sin cuentas `qa_*`.
 
+### 6.3 Carga masiva realista del 8 de diciembre de 2026
+
+Para la demostración se agregó volumen con datos realistas de Costa Rica
+(Turrialba y Cartago) usando `05_Carga_Masiva/10_CargaMasiva_DatosReales.sql`.
+No reemplaza los datos oficiales: los suma.
+
+| Tabla | Antes | Después |
+|---|---|---|
+| Clientes | 7 | 2.507 |
+| Pedidos | 8 | 10.008 |
+| DetallePedido | 4 | ~24.800 |
+| Pagos | 5 | ~8.900 |
+| Recolecciones | 7 | ~4.000 |
+| Inventario | 7 | 24 |
+| Promociones | 5 | 11 |
+| Ingresos registrados | ₡33.850 | ₡282.228.050 |
+
+Verificado: 0 pedidos con pagos por encima del total, 0 diferencias entre
+`Pedidos.Total` y la suma de `DetallePedido`, 0 huérfanos, fechas del
+2026-01-12 al 2026-12-07 y los 4 reportes devuelven datos con volumen.
+
+La reversa (`11_Reversa_CargaMasiva.sql`) se probó de punta a punta: devuelve la
+base a 7 clientes, 8 pedidos y ₡33.850 sin tocar nada más. Los conteos exactos de
+detalle, pagos y recolecciones varían en cada ejecución porque las cantidades se
+generan con semillas aleatorias.
+
 ---
 
 ## 7. Notas
