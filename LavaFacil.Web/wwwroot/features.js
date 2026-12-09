@@ -428,6 +428,7 @@ async function showReportes(version) {
         <button type="button" class="report-tab" id="btn-rendimiento" aria-pressed="false"><span class="report-tab-icon">◎</span>Rendimiento de pedidos</button>
         <button type="button" class="report-tab" id="btn-inventario" aria-pressed="false"><span class="report-tab-icon">▦</span>Inventario y stock</button>
         <button type="button" class="report-tab" id="btn-crecimiento" aria-pressed="false"><span class="report-tab-icon">↗</span>Análisis de crecimiento</button>
+        <button type="button" class="report-tab" id="btn-estacionalidad" aria-pressed="false"><span class="report-tab-icon">∿</span>Estacionalidad y proyección</button>
       </div>
     </section>
     <section class="card report-panel report-output" id="report-output" aria-live="polite">
@@ -674,6 +675,98 @@ async function showReportes(version) {
   }
 
   $('#btn-crecimiento').onclick = e => cargarCrecimiento(e.currentTarget);
+
+  /* --- Reporte 6: Estacionalidad y proyección (3 consultas analíticas) --- */
+  function bloqueEstacionalidad(rows) {
+    const columnas = [['Periodo', r => r.Periodo], ['Pedidos', r => r.Pedidos], ['Ingresos', r => r.Ingresos], ['Prom. móvil 3m', r => r.PromedioMovil3Meses], ['Año anterior', r => r.IngresosAnioAnterior], ['Var. interanual %', r => r.VariacionInteranualPorcentual], ['Percentil', r => r.Percentil], ['Intensidad', r => r.Intensidad]];
+    const vista = { titulo: 'Estacionalidad mensual', nombre: 'LavaFacil_estacionalidad_mensual', filas: rows, columnas, html: '' };
+    if (!rows.length) { vista.html = estadoVacio('Sin meses en el periodo', 'Probá con otro rango de fechas.'); return vista; }
+    const picos = rows.filter(r => r.Intensidad === 'PICO');
+    const totalIngresos = rows.reduce((s, r) => s + Number(r.Ingresos), 0);
+    const conDatos = rows.filter(r => r.Pedidos > 0);
+    const mejor = conDatos.length ? conDatos.reduce((a, b) => Number(b.Ingresos) > Number(a.Ingresos) ? b : a, conDatos[0]) : null;
+    vista.html =
+      `<div class="report-chart-panel">${graficoLineas(rows.map(r => ({
+        etiqueta: r.Periodo,
+        valor: Number(r.Ingresos),
+        detalle: `${r.Pedidos} pedidos · ${r.Intensidad}${r.VariacionInteranualPorcentual === null ? '' : ` · ${Number(r.VariacionInteranualPorcentual).toFixed(1)} % interanual`}`
+      })), { formato: v => currency(v), prefijo: '₡', unidad: 'Ingresos por mes (calendario continuo, sin huecos)' })}</div>` +
+      kpis([['Meses', numero(rows.length)], ['Ingreso total', currency(totalIngresos)], ['Mejor mes', mejor ? `${mejor.Periodo} · ${currency(mejor.Ingresos)}` : '—'], ['Meses PICO', numero(picos.length)]]) +
+      `<div class="report-table"><table><thead><tr><th>Periodo</th><th class="num">Pedidos</th><th class="num">Ingresos</th><th class="num">Prom. móvil 3m</th><th class="num">Año anterior</th><th class="num">Var. interanual</th><th class="num">Percentil</th><th>Intensidad</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Periodo)}</td><td class="num">${numero(r.Pedidos)}</td><td class="num price">${currency(r.Ingresos)}</td><td class="num">${currency(r.PromedioMovil3Meses)}</td><td class="num">${r.IngresosAnioAnterior === null ? '—' : currency(r.IngresosAnioAnterior)}</td><td class="num ${Number(r.VariacionInteranualPorcentual) < 0 ? 'neg' : Number(r.VariacionInteranualPorcentual) > 0 ? 'pos' : ''}">${r.VariacionInteranualPorcentual === null ? '—' : `${Number(r.VariacionInteranualPorcentual).toFixed(2)} %`}</td><td class="num">${Number(r.Percentil).toFixed(1)}</td><td><span class="badge ${r.Intensidad === 'PICO' ? 'danger' : ''}">${escapeHtml(r.Intensidad)}</span></td></tr>`).join('') +
+      '</tbody></table></div>';
+    return vista;
+  }
+
+  function bloqueProyeccion(rows) {
+    if (!rows.length) return '<section class="report-extra-block"><div class="report-extra-head"><h3>Proyección de tendencia</h3></div>' + estadoVacio('Sin histórico', 'No hay meses con datos para proyectar.') + '</section>';
+    const reales = rows.filter(r => r.Tipo === 'REAL');
+    const proyectados = rows.filter(r => r.Tipo === 'PROYECTADO');
+    if (!reales.length) return '<section class="report-extra-block"><div class="report-extra-head"><h3>Proyección de tendencia</h3></div>' + estadoVacio('Sin histórico', 'No hay meses con datos para proyectar.') + '</section>';
+    const pend = Number(reales[0].PendienteMensual);
+    const r2 = reales[0].Rcuadrado;
+    const totalProy = proyectados.reduce((s, r) => s + Number(r.IngresosAjustados), 0);
+    return `<section class="report-extra-block"><div class="report-extra-head"><h3>Proyección por regresión lineal (mínimos cuadrados en SQL)</h3>` +
+      `<p class="subtle">Pendiente ${pend.toFixed(0)} ${pend >= 0 ? '₡/mes ↑' : '₡/mes ↓'} · R² ${r2 === null || r2 === undefined ? '—' : Number(r2).toFixed(3)} · Próximos ${proyectados.length} meses: ${currency(totalProy)}</p></div>` +
+      `<div class="report-chart-panel">${graficoLineas(rows.map(r => ({
+        etiqueta: r.Periodo,
+        valor: Number(r.IngresosAjustados),
+        detalle: r.Tipo === 'REAL' ? `real ${currency(r.Ingresos ?? 0)}` : 'mes proyectado'
+      })), { formato: v => currency(v), prefijo: '₡', unidad: 'Ajuste y proyección de ingresos (₡)' })}</div>` +
+      `<div class="report-table"><table><thead><tr><th>Periodo</th><th>Tipo</th><th class="num">Ingresos reales</th><th class="num">Ajuste / Proyección</th><th class="num">Pendiente</th><th class="num">R²</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Periodo)}</td><td><span class="badge ${r.Tipo === 'PROYECTADO' ? 'danger' : ''}">${escapeHtml(r.Tipo)}</span></td><td class="num">${r.Ingresos === null ? '—' : currency(r.Ingresos)}</td><td class="num price">${currency(r.IngresosAjustados)}</td><td class="num">${Number(r.PendienteMensual).toFixed(0)}</td><td class="num">${r.Rcuadrado === null ? '—' : Number(r.Rcuadrado).toFixed(4)}</td></tr>`).join('') +
+      '</tbody></table></div></section>';
+  }
+
+  function bloqueDistribucionSemana(rows) {
+    if (!rows.length) return '<section class="report-extra-block"><div class="report-extra-head"><h3>Distribución semanal</h3></div>' + estadoVacio('Sin pedidos', 'No hay pedidos en el rango seleccionado.') + '</section>';
+    const totalPedidos = rows.reduce((s, r) => s + Number(r.Pedidos), 0);
+    const picoDia = [...rows].sort((a, b) => Number(b.Pedidos) - Number(a.Pedidos))[0];
+    return `<section class="report-extra-block"><div class="report-extra-head"><h3>Distribución día × franja horaria (pivote condicional + NTILE)</h3>` +
+      `<p class="subtle">Día pico: ${escapeHtml(picoDia.DiaSemana)} con ${numero(picoDia.Pedidos)} pedidos · Franjas: madrugada 0–6, mañana 6–12, tarde 12–18, noche 18–24.</p></div>` +
+      `<div class="report-chart-panel">${graficoBarras(rows.map(r => ({
+        etiqueta: r.DiaSemana,
+        corto: r.DiaSemana,
+        valor: Number(r.Pedidos),
+        detalle: `M ${r.Madrugada} · Ma ${r.Manana} · T ${r.Tarde} · N ${r.Noche} · ${r.Clasificacion}`
+      })), { formato: v => numero(v) })}</div>` +
+      `<div class="report-table"><table><thead><tr><th>Día</th><th class="num">Madrugada</th><th class="num">Mañana</th><th class="num">Tarde</th><th class="num">Noche</th><th class="num">Pedidos</th><th class="num">Ingresos</th><th class="num">Ticket prom.</th><th class="num">Puesto</th><th>Clasificación</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.DiaSemana)}</td><td class="num">${r.Madrugada}</td><td class="num">${r.Manana}</td><td class="num">${r.Tarde}</td><td class="num">${r.Noche}</td><td class="num">${numero(r.Pedidos)}</td><td class="num price">${currency(r.Ingresos)}</td><td class="num">${currency(r.TicketPromedio)}</td><td class="num">${r.PuestoVolumen}</td><td><span class="badge">${escapeHtml(r.Clasificacion)}</span></td></tr>`).join('') +
+      '</tbody></table></div></section>';
+  }
+
+  async function cargarEstacionalidad(boton) {
+    const box = $('#report-output');
+    marcar(boton);
+    box.innerHTML = cargaReporte;
+    try {
+      const filtros = getFiltros();
+      const params = new URLSearchParams();
+      if (filtros.desde) params.set('desde', filtros.desde);
+      if (filtros.hasta) params.set('hasta', filtros.hasta);
+      const q = params.toString();
+      const [estacionalidad, proyeccion, distribucion] = await Promise.all([
+        request('reportes/estacionalidad?' + q),
+        request('reportes/proyeccion?meses=3&' + q),
+        request('reportes/distribucion-semanal?' + q)
+      ]);
+      if (version !== state.routeVersion) return;
+      recordConnection(estacionalidad);
+      $('#page-error').hidden = true;
+      const vista = bloqueEstacionalidad(estacionalidad.rows);
+      const rango = [filtros.desde, filtros.hasta].filter(Boolean).join('_') || new Date().toISOString().slice(0, 10);
+      box.innerHTML = herramientas('Estacionalidad y proyección', vista.filas.length, 'mes(es)') +
+        vista.html +
+        `<div class="report-extra">${bloqueProyeccion(proyeccion.rows)}${bloqueDistribucionSemana(distribucion.rows)}</div>`;
+      const btnCsv = $('#btn-csv');
+      if (btnCsv) btnCsv.onclick = () => descargarCsv(`${vista.nombre}_${rango}.csv`, vista.columnas, vista.filas);
+    } catch (e) {
+      if (version === state.routeVersion) displayError(e.message, $('#page-error'));
+      box.innerHTML = estadoVacio('No se pudo cargar el análisis', 'Verificá que el script SQL/14 esté aplicado en la base e intentá de nuevo.');
+    }
+  }
+
+  $('#btn-estacionalidad').onclick = e => cargarEstacionalidad(e.currentTarget);
 }
 
 /* --- Historial de actividad por cliente (personal) --- */

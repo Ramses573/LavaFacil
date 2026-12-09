@@ -78,5 +78,28 @@ static class ReporteRoutes
                 Date("FechaInicio", desde),
                 Date("FechaFin", hasta)
             }, ReincidenciaCliente.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
+
+        // ---------- REPORTE 6: Estacionalidad y proyección ----------
+        // 6A: meses continuos con promedio móvil, percentil e interanual.
+        api.MapGet("/reportes/estacionalidad", async (HttpContext ctx, Database db, DateOnly? desde, DateOnly? hasta) =>
+            await Ejecutar(db, "SP_Reporte_EstacionalidadMensual", new[] {
+                Date("FechaInicio", desde),
+                Date("FechaFin", hasta)
+            }, EstacionalidadMes.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
+
+        // 6B: proyección por regresión lineal (mínimos cuadrados en SQL) + meses futuros.
+        api.MapGet("/reportes/proyeccion", async (HttpContext ctx, Database db, int? meses, DateOnly? desde, DateOnly? hasta) =>
+            await Ejecutar(db, "SP_Reporte_ProyeccionTendencia", new[] {
+                Int("MesesProyeccion", meses is null ? null : Math.Clamp(meses.Value, 1, 12)),
+                Date("FechaInicio", desde),
+                Date("FechaFin", hasta)
+            }, ProyeccionTendencia.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
+
+        // 6C: matriz día × franja horaria (pivote condicional + NTILE).
+        api.MapGet("/reportes/distribucion-semanal", async (HttpContext ctx, Database db, DateOnly? desde, DateOnly? hasta) =>
+            await Ejecutar(db, "SP_Reporte_DistribucionSemanaHorario", new[] {
+                Date("FechaInicio", desde),
+                Date("FechaFin", hasta)
+            }, DistribucionSemana.From)).RequireAuthorization(p => p.RequireRole("Administrador", "Empleado"));
     }
 }
