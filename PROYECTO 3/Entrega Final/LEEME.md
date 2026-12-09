@@ -11,6 +11,10 @@ código del sitio web y servicios, los 4 reportes en Power BI y la carga masiva.
 | `04_Reportes/` | `LavaFacil.pbix` (4 páginas, 17 visuales), los 4 SP de reportes, consultas M, tema, guía de demostración y evidencia de resultados. |
 | `05_Carga_Masiva/` | Carga masiva realista (`10_CargaMasiva_DatosReales.sql` + `Cargar_DatosReales.cmd`) y su reversa (`11_Reversa_CargaMasiva.sql` + `Revertir_DatosReales.cmd`); además `bcp` + formato + CSV de las 11 tablas. Ver `README.md`. |
 
+Documentos sueltos: `GUION_DEMOSTRACION.md` (recorrido manual y guion de la
+presentación) y `HISTORIAS_DE_USUARIO_Y_PRUEBAS.md` (historias, fases y registro
+de pruebas).
+
 ## 1. Restaurar la base desde el script (recomendado)
 
 1. Abrir SQL Server Management Studio.
