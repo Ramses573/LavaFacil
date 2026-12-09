@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    LavaFacil - Carga masiva de datos realistas (demostracion)
    ---------------------------------------------------------
    Agrega datos coherentes y realistas (nombres, cedulas,
