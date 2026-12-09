@@ -8,7 +8,7 @@ código del sitio web y servicios, los 4 reportes en Power BI y la carga masiva.
 | `01_Script_Base_Datos/` | `LavaFacil_Final.sql` — script SSMS con estructura + datos + programación (14 tablas, 110 procedimientos, 38 índices, 12 FK, 2 triggers). Crea la base si no existe. |
 | `02_Backup/` | `LavaFacil.bak` — backup completo (SQL Server 2022, comprimido, con CHECKSUM). Verificado con `RESTORE VERIFYONLY`. |
 | `03_Codigo_Web_y_Servicios/` | `LavaFacil.Web.zip` — SPA + API REST (minimal API, .NET). `LavaFacil.GraphQL.zip` — API GraphQL del Proyecto 2. |
-| `04_Reportes/` | `LavaFacil.pbix` (4 páginas, 17 visuales), los 4 SP de reportes, consultas M, tema, guía de demostración y evidencia de resultados. |
+| `04_Reportes/` | `LavaFacil.pbix` (4 páginas, 17 visuales), los 4 SP de reportes (`01_Crear_O_Actualizar_Reportes.sql`), los 3 SP analíticos del análisis de crecimiento (`02_Reportes_Avanzados.sql`), consultas M, tema, guía de demostración y evidencia de resultados. |
 | `05_Carga_Masiva/` | Carga masiva realista (`10_CargaMasiva_DatosReales.sql` + `Cargar_DatosReales.cmd`) y su reversa (`11_Reversa_CargaMasiva.sql` + `Revertir_DatosReales.cmd`); además `bcp` + formato + CSV de las 11 tablas. Ver `README.md`. |
 
 Documentos sueltos: `GUION_DEMOSTRACION.md` (recorrido manual y guion de la
@@ -47,6 +47,13 @@ procedimientos de reporte (`CREATE OR ALTER`, no borra datos):
 - `SP_Reporte_RendimientoPedidos`
 - `SP_Reporte_InventarioStock`
 
+`04_Reportes/02_Reportes_Avanzados.sql` agrega los 3 procedimientos del
+**análisis de crecimiento** (también `CREATE OR ALTER`, solo lectura):
+
+- `SP_Reporte_CrecimientoMensual` — ventas mes a mes con `LAG()` y acumulado.
+- `SP_Reporte_ParticipacionServicios` — `RANK()` y % acumulado (Pareto).
+- `SP_Reporte_ReincidenciaClientes` — segmentación de clientes por frecuencia.
+
 ## 4. Carga masiva para la demostración (opcional)
 
 Para mostrar los reportes con volumen real se puede agregar la carga masiva
@@ -78,9 +85,12 @@ están documentados en `04_Reportes/Guia_demostracion_LavaFacil.txt`.
 > el modelo guardado aún apunta al servidor de la laptop y hay que cambiarlo a
 > `madrenzo.tail8f3798.ts.net,1433`.
 
-Los mismos 4 reportes están disponibles dentro del sitio, en `/#reportes`
-(requiere iniciar sesión como empleado o administrador): cada uno muestra
-gráfico SVG, tabla y botón **Descargar CSV** con el rango de fechas aplicado.
+Dentro del sitio, en `/#reportes` (requiere iniciar sesión como empleado o
+administrador) están los 4 reportes de Power BI más un quinto botón,
+**Análisis de Crecimiento**, que reúne las tres consultas analíticas
+(crecimiento mensual, participación por servicio y reincidencia de clientes).
+Cada vista muestra gráfico SVG, tabla y botón **Descargar CSV** con el rango de
+fechas aplicado.
 
 ## Verificación rápida
 

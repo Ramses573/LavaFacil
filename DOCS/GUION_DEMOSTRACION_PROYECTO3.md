@@ -32,9 +32,10 @@ para ensayar, después el guion corto para la profesora.
 4. Carpeta `05_Carga_Masiva` (por si preguntan por los scripts).
 5. El PDF del comprobante.
 
-**Plan B si algo falla:** los 4 reportes también están en Power BI y en el
-`.pbix`; la base se puede restaurar del `.bak`; los datos se vuelven a cargar con
-`Cargar_DatosReales.cmd` en menos de un minuto.
+**Plan B si algo falla:** los 4 reportes de Power BI siguen disponibles en el
+`.pbix` (el análisis de crecimiento, que usa funciones analíticas, se muestra
+solo en la app); la base se puede restaurar del `.bak`; los datos se vuelven a
+cargar con `Cargar_DatosReales.cmd` en menos de un minuto.
 
 ---
 
@@ -120,6 +121,7 @@ revisar conexión o volver a cargar los datos.
 | 41 | Reportes | **Rendimiento Pedidos** | Totales por estado con valor monetario |
 | 42 | Reportes | **Inventario / Stock** con umbral 10 | Insumos en alerta y óptimos |
 | 43 | Cualquier reporte | **Descargar CSV** | Archivo con el rango de fechas aplicado |
+| 43b | Reportes | **Análisis de Crecimiento** | Gráfico mensual con la variación % mes a mes, la tabla de participación por servicio (Pareto, ~80 % con 4 servicios) y la tabla de reincidencia (Recurrente 54,6 %, Ocasional 35,7 %, Una sola compra 7,5 %, VIP 2,2 %) |
 
 ### 1.8 Rol cliente (sesión aparte)
 
@@ -177,11 +179,16 @@ Frase clave: *"El sistema no deja pagar más que el total ni saltarse estados; n
 es una validación de pantalla, está en la base."*
 
 ### Minuto 7–10 · Reportes
-> "Los reportes no se calculan en el navegador: cuatro procedimientos
-> `SP_Reporte_*` agregan la información y la app solo la dibuja."
+> "Los reportes no se calculan en el navegador: siete procedimientos
+> `SP_Reporte_*` agregan la información y la app solo la dibuja. Los cuatro
+> primeros son descriptivos; los tres del análisis de crecimiento usan `LAG`,
+> `RANK` y `SUM() OVER` para responder si crecemos mes a mes, qué servicio
+> sostiene el ingreso y cuántos clientes vuelven."
 
-Mostrar los 4 en la app (30 s cada uno) y descargar un CSV. Abrir Power BI y
-mostrar las mismas 4 páginas, con el mismo rango de fechas. Cerrar:
+Mostrar los 5 botones en la app (30 s cada uno) y descargar un CSV. Cerrar con
+**Análisis de Crecimiento** (es el que impresiona: variación mensual, Pareto de
+servicios y reincidencia). Abrir Power BI y mostrar las 4 páginas del `.pbix`,
+con el mismo rango de fechas. Cerrar:
 *"Power BI se conecta directo a SQL Server, sin parámetro de usuario, para que el
 reporte sea reutilizable por cualquier rol autorizado."*
 
