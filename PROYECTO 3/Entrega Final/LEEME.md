@@ -9,7 +9,7 @@ código del sitio web y servicios, los 4 reportes en Power BI y la carga masiva.
 | `02_Backup/` | `LavaFacil.bak` — backup completo (SQL Server 2022, comprimido, con CHECKSUM). Verificado con `RESTORE VERIFYONLY`. |
 | `03_Codigo_Web_y_Servicios/` | `LavaFacil.Web.zip` — SPA + API REST (minimal API, .NET). `LavaFacil.GraphQL.zip` — API GraphQL del Proyecto 2. |
 | `04_Reportes/` | `LavaFacil.pbix` (4 páginas, 17 visuales), los 4 SP de reportes, consultas M, tema, guía de demostración y evidencia de resultados. |
-| `05_Carga_Masiva/` | `bcp` + formato + CSV de las 11 tablas y README de uso. |
+| `05_Carga_Masiva/` | Carga masiva realista (`10_CargaMasiva_DatosReales.sql` + `Cargar_DatosReales.cmd`) y su reversa (`11_Reversa_CargaMasiva.sql` + `Revertir_DatosReales.cmd`); además `bcp` + formato + CSV de las 11 tablas. Ver `README.md`. |
 
 ## 1. Restaurar la base desde el script (recomendado)
 
@@ -43,7 +43,19 @@ procedimientos de reporte (`CREATE OR ALTER`, no borra datos):
 - `SP_Reporte_RendimientoPedidos`
 - `SP_Reporte_InventarioStock`
 
-## 4. Ejecutar el sitio web
+## 4. Carga masiva para la demostración (opcional)
+
+Para mostrar los reportes con volumen real se puede agregar la carga masiva
+(suma 2.500 clientes, 10.000 pedidos y sus pagos/recolecciones; no borra nada):
+
+```cmd
+cd "05_Carga_Masiva"
+Cargar_DatosReales.cmd
+```
+
+Se revierte con `Revertir_DatosReales.cmd`. Detalles en `05_Carga_Masiva/README.md`.
+
+## 5. Ejecutar el sitio web
 
 ```bash
 dotnet run --project LavaFacil.Web
@@ -52,7 +64,7 @@ dotnet run --project LavaFacil.Web
 En la primera ejecución la aplicación pide la conexión a SQL Server
 (servidor, base, usuario y contraseña). No se guarda nada en el código.
 
-## 5. Abrir los reportes
+## 6. Abrir los reportes
 
 Abrir `04_Reportes/LavaFacil.pbix` con Power BI Desktop. Los parámetros
 `pServidor`, `pBaseDatos`, `pFechaInicio`, `pFechaFin`, `pTopN` y `pUmbral`
