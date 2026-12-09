@@ -1,5 +1,10 @@
 ﻿-- Actualización incremental: ejecutar en LavaFacil, en el servidor PRINCIPAL.
 -- No restaura bases, no cambia roles de Mirroring y conserva los datos existentes.
+-- Requerido por el índice filtrado UX_TokensCorreo_Activo: los SP deben crearse
+-- con QUOTED_IDENTIFIER ON incluso si se ejecuta con sqlcmd sin -I.
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 USE [LavaFacil];
 GO
 IF COL_LENGTH('dbo.Usuarios','ClaveHash') IS NULL
