@@ -2,7 +2,7 @@ Backup de la base de datos
 ==========================
 
 `LavaFacil.bak` es el respaldo completo de la base, generado con SQL Server 2022
-(compresión + CHECKSUM) y verificado con:
+(sin compresión: SQL Server Express no la soporta; con CHECKSUM) y verificado con:
 
     RESTORE VERIFYONLY FROM DISK = N'...\LavaFacil.bak' WITH CHECKSUM;
     -> The backup set on file 1 is valid.

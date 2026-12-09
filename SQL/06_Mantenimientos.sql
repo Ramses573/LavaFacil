@@ -263,12 +263,11 @@ GO
 CREATE OR ALTER PROCEDURE dbo.app_EliminarUsuario @IdUsuario INT,@IdUsuarioObjetivo INT
 AS
 BEGIN
-    -- Las cuentas no se borran: se desactivan para conservar el historial y la trazabilidad.
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     EXEC dbo.app_ExigirAdministrador @IdUsuario;
     IF @IdUsuarioObjetivo=@IdUsuario
-        THROW 50101,'No puedes desactivar tu propia cuenta desde aquí.',1;
+        THROW 50101,'No puedes eliminar tu propia cuenta.',1;
     IF NOT EXISTS(SELECT 1 FROM dbo.Usuarios WHERE IdUsuario=@IdUsuarioObjetivo)
         THROW 50104,'La cuenta no existe.',1;
     IF EXISTS(SELECT 1 FROM dbo.Usuarios WHERE TipoUsuario='Administrador' AND Activo=1 AND IdUsuario=@IdUsuarioObjetivo)
@@ -277,10 +276,11 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
         DELETE dbo.TokensCorreo WHERE IdUsuario=@IdUsuarioObjetivo;
-        UPDATE dbo.Usuarios SET Activo=0 WHERE IdUsuario=@IdUsuarioObjetivo;
+        DELETE dbo.PerfilesApp WHERE IdUsuario=@IdUsuarioObjetivo;
+        DELETE dbo.Usuarios WHERE IdUsuario=@IdUsuarioObjetivo;
         IF @@ROWCOUNT=0 BEGIN ROLLBACK; THROW 50104,'La cuenta no existe.',1; END;
         COMMIT;
-        SELECT @IdUsuarioObjetivo AS IdUsuario, CAST(0 AS BIT) AS Activo;
+        SELECT @IdUsuarioObjetivo AS IdUsuario;
     END TRY BEGIN CATCH
         IF @@TRANCOUNT>0 ROLLBACK; THROW;
     END CATCH;
