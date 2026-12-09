@@ -425,6 +425,24 @@ Una sola compra y 2,15 % VIP. Los tres endpoints (`/api/reportes/crecimiento-
 mensual`, `/participacion-servicios`, `/reincidencia-clientes`) exigen rol
 Empleado o Administrador y devuelven 401 sin sesión.
 
+### 6.6 Estacionalidad y proyección (sexto reporte)
+
+Se agregaron tres procedimientos de solo lectura para el botón **Estacionalidad
+y proyección** de la pantalla Reportes (`SQL/14_Estacionalidad_Proyeccion.sql`):
+
+| SP | Pregunta de negocio | Técnica |
+|---|---|---|
+| `SP_Reporte_EstacionalidadMensual` | ¿Qué meses son pico y cómo vamos contra el año anterior? | CTE recursiva como calendario + `AVG() OVER (ROWS BETWEEN 2 PRECEDING …)` + `LAG(…, 12)` + `PERCENT_RANK()` |
+| `SP_Reporte_ProyeccionTendencia` | ¿Cuánto deberíamos facturar el próximo trimestre? | Regresión lineal por mínimos cuadrados en SQL (`SUM() OVER ()`) + R² + `UNION ALL` de meses reales y proyectados |
+| `SP_Reporte_DistribucionSemanaHorario` | ¿Qué días y franjas concentran el trabajo? | Pivote con agregación condicional (`SUM(CASE…)`) normalizado con `@@DATEFIRST` + `DENSE_RANK()` + `NTILE(4)` |
+
+Los tres endpoints (`/api/reportes/estacionalidad`, `/proyeccion`,
+`/distribucion-semanal`) exigen rol Empleado o Administrador y devuelven 401
+sin sesión. El SP de proyección acepta `meses` (1–12, por defecto 3) y los
+tres respetan el filtro `desde`/`hasta` de la pantalla. Antes de usar el botón,
+aplicar el script a la base (es `CREATE OR ALTER`, no borra datos; se puede
+con `powershell -File Tools\Aplicar-Sql.ps1 -Archivo SQL\14_Estacionalidad_Proyeccion.sql`).
+
 ---
 
 ## 7. Notas

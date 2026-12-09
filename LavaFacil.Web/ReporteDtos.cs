@@ -157,6 +157,79 @@ public sealed record ReincidenciaCliente(
         Val.Dec(fila, "DiasPromedioEntrePedidos"));
 }
 
+// ---------- Reporte 6: Estacionalidad y proyección ----------
+
+public sealed record EstacionalidadMes(
+    [property: JsonPropertyName("Mes")] DateTime? Mes,
+    [property: JsonPropertyName("Periodo")] string? Periodo,
+    [property: JsonPropertyName("Pedidos")] int Pedidos,
+    [property: JsonPropertyName("Ingresos")] decimal Ingresos,
+    [property: JsonPropertyName("PromedioMovil3Meses")] decimal PromedioMovil3Meses,
+    [property: JsonPropertyName("IngresosAnioAnterior")] decimal? IngresosAnioAnterior,
+    [property: JsonPropertyName("VariacionInteranualPorcentual")] decimal? VariacionInteranualPorcentual,
+    [property: JsonPropertyName("Percentil")] decimal Percentil,
+    [property: JsonPropertyName("Intensidad")] string? Intensidad)
+{
+    public static EstacionalidadMes From(IReadOnlyDictionary<string, object?> fila) => new(
+        Val.Date(fila, "Mes"),
+        Val.Str(fila, "Periodo"),
+        Val.Int(fila, "Pedidos"),
+        Val.Dec(fila, "Ingresos"),
+        Val.Dec(fila, "PromedioMovil3Meses"),
+        Val.DecN(fila, "IngresosAnioAnterior"),
+        Val.DecN(fila, "VariacionInteranualPorcentual"),
+        Val.Dec(fila, "Percentil"),
+        Val.Str(fila, "Intensidad"));
+}
+
+public sealed record ProyeccionTendencia(
+    [property: JsonPropertyName("Mes")] DateTime? Mes,
+    [property: JsonPropertyName("Periodo")] string? Periodo,
+    [property: JsonPropertyName("Tipo")] string? Tipo,
+    [property: JsonPropertyName("Ingresos")] decimal? Ingresos,
+    [property: JsonPropertyName("IngresosAjustados")] decimal IngresosAjustados,
+    [property: JsonPropertyName("PendienteMensual")] decimal PendienteMensual,
+    [property: JsonPropertyName("Intercepto")] decimal Intercepto,
+    [property: JsonPropertyName("Rcuadrado")] decimal? Rcuadrado)
+{
+    public static ProyeccionTendencia From(IReadOnlyDictionary<string, object?> fila) => new(
+        Val.Date(fila, "Mes"),
+        Val.Str(fila, "Periodo"),
+        Val.Str(fila, "Tipo"),
+        Val.DecN(fila, "Ingresos"),
+        Val.Dec(fila, "IngresosAjustados"),
+        Val.Dec(fila, "PendienteMensual"),
+        Val.Dec(fila, "Intercepto"),
+        Val.DecN(fila, "Rcuadrado"));
+}
+
+public sealed record DistribucionSemana(
+    [property: JsonPropertyName("DiaSemana")] string? DiaSemana,
+    [property: JsonPropertyName("Pedidos")] int Pedidos,
+    [property: JsonPropertyName("Madrugada")] int Madrugada,
+    [property: JsonPropertyName("Manana")] int Manana,
+    [property: JsonPropertyName("Tarde")] int Tarde,
+    [property: JsonPropertyName("Noche")] int Noche,
+    [property: JsonPropertyName("Ingresos")] decimal Ingresos,
+    [property: JsonPropertyName("TicketPromedio")] decimal TicketPromedio,
+    [property: JsonPropertyName("PuestoVolumen")] int PuestoVolumen,
+    [property: JsonPropertyName("Cuartil")] int Cuartil,
+    [property: JsonPropertyName("Clasificacion")] string? Clasificacion)
+{
+    public static DistribucionSemana From(IReadOnlyDictionary<string, object?> fila) => new(
+        Val.Str(fila, "DiaSemana"),
+        Val.Int(fila, "Pedidos"),
+        Val.Int(fila, "Madrugada"),
+        Val.Int(fila, "Manana"),
+        Val.Int(fila, "Tarde"),
+        Val.Int(fila, "Noche"),
+        Val.Dec(fila, "Ingresos"),
+        Val.Dec(fila, "TicketPromedio"),
+        Val.Int(fila, "PuestoVolumen"),
+        Val.Int(fila, "Cuartil"),
+        Val.Str(fila, "Clasificacion"));
+}
+
 /// <summary>Conversión tolerante de los valores que devuelve <c>Database.Call</c>.</summary>
 static class Val
 {
