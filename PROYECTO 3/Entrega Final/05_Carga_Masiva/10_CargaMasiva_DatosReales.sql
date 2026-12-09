@@ -131,7 +131,8 @@ BEGIN TRY
     INSERT INTO #Servicios (Ord, IdServicio, TipoCobro, PrecioBase, CantidadIncluida, PrecioAdicional)
     SELECT ROW_NUMBER() OVER (ORDER BY IdServicio), IdServicio, TipoCobro, PrecioBase, CantidadIncluida, PrecioAdicional
     FROM dbo.Servicios
-    WHERE Activo = 1 AND IdServicio IN (4, 5, 7, 2001, 2002, 2003);
+    WHERE Activo = 1;
+    DECLARE @NumServicios int = (SELECT COUNT(*) FROM #Servicios);
 
     ---------------------------------------------------------
     -- 1. Numeros y semillas pseudoaleatorias por fila
@@ -261,7 +262,7 @@ BEGIN TRY
     FROM #PedidosCreados pc
     INNER JOIN #Pedidos p ON p.i = pc.N
     INNER JOIN lineas l ON l.L <= 1 + (p.Seed % 4)
-    INNER JOIN #Servicios s ON s.Ord = ((p.Seed / 7) + (l.L - 1)) % 6 + 1;
+    INNER JOIN #Servicios s ON s.Ord = ((p.Seed / 7) + (l.L - 1)) % @NumServicios + 1;
 
     INSERT INTO dbo.DetallePedido (IdPedido, IdServicio, Cantidad, PrecioBase, MontoAdicional, Subtotal)
     SELECT
