@@ -1,14 +1,49 @@
 'use strict';
 const isAdmin = () => state.user?.role === 'Administrador';
 const orderStates = ['Pendiente','Recibido','En proceso','Listo','Entregado','Cancelado'];
-const avatarSymbols = {Burbuja:'◉',Gota:'💧',Camisa:'👕',Flor:'🌸'};
 const dateText = value => value ? new Date(value).toLocaleString('es-CR') : '—';
 const numero = value => new Intl.NumberFormat('es-CR').format(value);
 const opts = (items, current='', first='') => (first ? `<option value="">${escapeHtml(first)}</option>` : '') + items.map(x=>`<option value="${escapeHtml(x)}" ${x===current?'selected':''}>${escapeHtml(x)}</option>`).join('');
+const inicialesDe = nombre => (String(nombre || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p.charAt(0)).join('') || '—').toUpperCase();
 function applyPreferences(p) {
-  document.documentElement.dataset.theme = ['Oceano','Bosque','Violeta'].includes(p.Tema) ? p.Tema : 'Oceano';
-  const avatar = avatarSymbols[p.Avatar] || (state.profile?.Nombre || state.user?.name || '').slice(0,2).toUpperCase();
-  document.querySelectorAll('.avatar').forEach(el=>el.textContent=avatar);
+  document.documentElement.dataset.theme = ['Oceano','Bosque','Violeta'].includes(p?.Tema) ? p.Tema : 'Oceano';
+  const foto = p?.AvatarImagen ? escapeHtml(p.AvatarImagen) : '';
+  const iniciales = inicialesDe(state.profile?.Nombre || state.user?.name);
+  document.querySelectorAll('.avatar').forEach(el => {
+    if (foto) el.innerHTML = `<img src="${foto}" alt="Foto de perfil">`;
+    else el.textContent = iniciales;
+  });
+}
+async function cargarPreferencias(force = false) {
+  if (!state.user || state.landing) return;
+  if (state.prefsLoaded && !force) return;
+  try {
+    const r = await request('preferences');
+    state.preferences = r.rows[0] || {};
+    state.prefsLoaded = true;
+    applyPreferences(state.preferences);
+  } catch { /* el avatar vuelve a las iniciales */ }
+}
+function recortarAvatar(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject(new Error('Selecciona una imagen PNG, JPG o WebP.'));
+    if (file.size > 5 * 1024 * 1024) return reject(new Error('La imagen no debe superar 5 MB.'));
+    const lector = new FileReader();
+    lector.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const lado = Math.min(img.width, img.height);
+        const lienzo = document.createElement('canvas');
+        lienzo.width = 256; lienzo.height = 256;
+        lienzo.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 256, 256);
+        resolve(lienzo.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => reject(new Error('No se pudo procesar la imagen.'));
+      img.src = lector.result;
+    };
+    lector.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+    lector.readAsDataURL(file);
+  });
 }
 
 /* Comprobante PDF viewer */
@@ -170,9 +205,26 @@ async function extendProfile(version){
   const result=await request('preferences');if(version!==state.routeVersion)return;
   state.preferences=result.rows[0];const p=state.preferences;applyPreferences(p);
   $('.profile-summary').insertAdjacentHTML('beforeend',`<p class="bio">${escapeHtml(p.Biografia)}</p>`);
-  $('.page').insertAdjacentHTML('beforeend',`<section class="card form-card profile-extra"><h2>Personaliza tu perfil</h2><form id="preferences-form" class="form-grid"><label>Avatar<select name="avatar">${opts(['Iniciales','Burbuja','Gota','Camisa','Flor'],p.Avatar)}</select></label><label>Colores del aplicativo<select name="theme">${opts(['Oceano','Bosque','Violeta'],p.Tema)}</select></label><label class="full">Acerca de mí<textarea name="bio" maxlength="200">${escapeHtml(p.Biografia)}</textarea></label>${!isStaff()?`<label class="full">Dirección<textarea name="address" maxlength="250">${escapeHtml(p.Direccion)}</textarea></label>`:''}<div class="form-error full" role="alert" hidden></div><div class="form-actions full"><button class="button primary" type="submit">Guardar personalización</button></div></form></section><section class="card form-card profile-extra"><h2>Cambiar contraseña</h2><form id="password-form" class="form-grid"><label>Contraseña actual<input type="password" name="currentPassword" required maxlength="255" autocomplete="current-password"></label><label>Nueva contraseña<input type="password" name="newPassword" required minlength="10" maxlength="255" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input type="password" name="confirmPassword" required minlength="10" maxlength="255" autocomplete="new-password"></label><p class="subtle">Al menos 10 caracteres. Al guardar, tendrás que iniciar sesión nuevamente en este navegador.</p><div class="form-error full" role="alert" hidden></div><div class="form-actions full"><button class="button primary" type="submit">Cambiar contraseña</button></div></form></section>`);
+  $('.page').insertAdjacentHTML('beforeend',`<section class="card form-card profile-extra"><h2>Personaliza tu perfil</h2><form id="preferences-form" class="form-grid"><input type="hidden" name="avatar" value="Iniciales"><label class="full">Foto de perfil<div class="avatar-upload"><span class="avatar avatar-lg" id="avatar-preview"></span><div class="avatar-upload-actions"><input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp"><button type="button" class="button light small" id="avatar-remove">Quitar foto</button><small>PNG, JPG o WebP hasta 5 MB. Se recorta en cuadrado y se guarda en la base.</small></div></div></label><input type="hidden" name="avatarImagen" id="avatar-imagen" value="${escapeHtml(p.AvatarImagen || '')}"><label>Colores del aplicativo<select name="theme">${opts(['Oceano','Bosque','Violeta'],p.Tema)}</select></label><label class="full">Acerca de mí<textarea name="bio" maxlength="200">${escapeHtml(p.Biografia)}</textarea></label>${!isStaff()?`<label class="full">Dirección<textarea name="address" maxlength="250">${escapeHtml(p.Direccion)}</textarea></label>`:''}<div class="form-error full" role="alert" hidden></div><div class="form-actions full"><button class="button primary" type="submit">Guardar personalización</button></div></form></section><section class="card form-card profile-extra"><h2>Cambiar contraseña</h2><form id="password-form" class="form-grid"><label>Contraseña actual<input type="password" name="currentPassword" required maxlength="255" autocomplete="current-password"></label><label>Nueva contraseña<input type="password" name="newPassword" required minlength="10" maxlength="255" autocomplete="new-password"></label><label>Confirmar nueva contraseña<input type="password" name="confirmPassword" required minlength="10" maxlength="255" autocomplete="new-password"></label><p class="subtle">Al menos 10 caracteres. Al guardar, tendrás que iniciar sesión nuevamente en este navegador.</p><div class="form-error full" role="alert" hidden></div><div class="form-actions full"><button class="button primary" type="submit">Cambiar contraseña</button></div></form></section>`);
   if(state.focusPassword){state.focusPassword=false;const seccion=$('#password-form');if(seccion){seccion.scrollIntoView({behavior:'smooth',block:'center'});const campo=seccion.querySelector('input');if(campo)campo.focus();}}
-  bindForm($('#preferences-form'),async v=>{const saved=await request('preferences',v);if(version!==state.routeVersion)return;state.preferences=saved.rows[0];applyPreferences(state.preferences);$('.bio').textContent=state.preferences.Biografia;notify('Personalización guardada');});
+  const avatarFile = $('#avatar-file'), avatarHidden = $('#avatar-imagen'), avatarPreview = $('#avatar-preview');
+  const pintarAvatar = () => {
+    if (!avatarPreview || !avatarHidden) return;
+    if (avatarHidden.value) avatarPreview.innerHTML = `<img src="${avatarHidden.value}" alt="Foto de perfil">`;
+    else avatarPreview.textContent = inicialesDe(state.profile?.Nombre || state.user?.name);
+  };
+  if (avatarFile && avatarHidden && avatarPreview) {
+    avatarFile.onchange = async () => {
+      try {
+        if (!avatarFile.files[0]) return;
+        avatarHidden.value = await recortarAvatar(avatarFile.files[0]);
+        pintarAvatar();
+      } catch (error) { notify(error.message); avatarFile.value = ''; }
+    };
+    $('#avatar-remove').onclick = () => { avatarHidden.value = ''; avatarFile.value = ''; pintarAvatar(); };
+    pintarAvatar();
+  }
+  bindForm($('#preferences-form'),async v=>{const saved=await request('preferences',v);if(version!==state.routeVersion)return;state.preferences=saved.rows[0];state.prefsLoaded=true;applyPreferences(state.preferences);$('.bio').textContent=state.preferences.Biografia;notify('Personalización guardada');});
   bindForm($('#password-form'),async v=>{
     if(v.newPassword!==v.confirmPassword)throw new Error('Las contraseñas nuevas no coinciden.');
     await request('password',{currentPassword:v.currentPassword,newPassword:v.newPassword});state.user=null;state.profile=null;state.preferences=null;document.documentElement.removeAttribute('data-theme');await refreshToken();location.hash='login';notify('Contraseña actualizada. Inicia sesión nuevamente.');
