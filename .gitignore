@@ -73,3 +73,6 @@ Tests/ComprobantePdf.Pruebas/TestResults/
 # Logs de ejecucion local
 app.log
 app.err.log
+
+# Backups con hashes reales (se entregan por el canal del curso, no en Git)
+PROYECTO 3/Entrega Final/02_Backup/*.bak
