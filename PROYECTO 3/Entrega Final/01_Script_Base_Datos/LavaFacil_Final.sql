@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 --  LavaFacil - Script completo: estructura + datos + programacion
 --  Generado desde la base [LavaFacil] en [127.0.0.1,1433] el 2026-12-04 16:40.
 --  Contenido: 14 tablas, 0 vistas, 0 funciones,
