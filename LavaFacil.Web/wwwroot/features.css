@@ -61,6 +61,8 @@ select,textarea{font:inherit;width:100%;border:1.5px solid #c8d3dc;border-radius
 .chart-point circle{fill:var(--rep-bg);stroke:var(--rep-accent);stroke-width:2.5}
 .chart-dot{fill:#e0a458;stroke:var(--rep-bg);stroke-width:2}
 .chart-bar{fill:var(--rep-accent)}
+.chart-bar.is-alert{fill:var(--rep-danger)}
+.chart-marker{stroke:var(--rep-ink);stroke-width:2;stroke-dasharray:3 3}
 .chart-label{font-size:12px;fill:var(--rep-text)}
 .chart-value{font-size:12px;font-weight:600;fill:var(--rep-ink);font-variant-numeric:tabular-nums}
 .chart-keys{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:12px;color:var(--rep-muted)}
@@ -68,6 +70,8 @@ select,textarea{font:inherit;width:100%;border:1.5px solid #c8d3dc;border-radius
 .key{width:14px;height:8px;border-radius:3px;display:inline-block;margin-right:7px}
 .key-bar{background:var(--rep-accent)}
 .key-line{background:#e0a458}
+.key-min{background:var(--rep-ink)}
+.key-alert{background:var(--rep-danger)}
 .chart-donut{display:flex;align-items:center;gap:34px;flex-wrap:wrap}
 .chart-donut-svg{width:210px;max-width:100%;flex:0 0 auto}
 .chart-donut .chart-total{font-size:22px;font-weight:700;fill:var(--rep-ink)}
