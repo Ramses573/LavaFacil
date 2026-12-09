@@ -536,11 +536,20 @@ BEGIN
     END;
     -- Alta: se registra el pago y se delega en el procedimiento seguro para validar
     -- el estado, encolar el comprobante y respetar la transición hacia 'Pagado'.
+    -- La transacción externa garantiza que un pago rechazado no deje una fila suelta.
     DECLARE @Nuevo INT;
-    INSERT dbo.Pagos(IdPedido,Monto,MetodoPago,EstadoPago,Referencia)
-    VALUES(@IdPedido,@Monto,@MetodoPago,'Pendiente',@Referencia);
-    SET @Nuevo=CONVERT(INT,SCOPE_IDENTITY());
-    EXEC dbo.app_ActualizarPagoSeguro @IdUsuario,@Nuevo,@IdPedido,@Monto,@MetodoPago,@EstadoPago,@Referencia;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        INSERT dbo.Pagos(IdPedido,Monto,MetodoPago,EstadoPago,Referencia)
+        VALUES(@IdPedido,@Monto,@MetodoPago,'Pendiente',@Referencia);
+        SET @Nuevo=CONVERT(INT,SCOPE_IDENTITY());
+        EXEC dbo.app_ActualizarPagoSeguro @IdUsuario,@Nuevo,@IdPedido,@Monto,@MetodoPago,@EstadoPago,@Referencia;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT>0 ROLLBACK;
+        THROW;
+    END CATCH
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.app_EliminarPago @IdUsuario INT,@IdPago INT

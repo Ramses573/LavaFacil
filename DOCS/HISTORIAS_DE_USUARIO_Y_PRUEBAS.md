@@ -392,6 +392,22 @@ base a 7 clientes, 8 pedidos y ₡33.850 sin tocar nada más. Los conteos exacto
 detalle, pagos y recolecciones varían en cada ejecución porque las cantidades se
 generan con semillas aleatorias.
 
+### 6.4 Recorrido manual del 8 de diciembre de 2026
+
+Se ejecutó el recorrido completo contra la app real (`http://127.0.0.1:5088`) con
+datos cargados y cuentas temporales (`qa_*`, eliminadas al terminar):
+**59 PASS / 0 FAIL**. Cubre público, seguridad, panel, catálogo, clientes,
+historial, pedidos, transiciones, pagos, recolecciones, comprobante PDF,
+mantenimientos, reportes, cambio de clave y los roles cliente y empleado.
+El guion y el detalle están en `DOCS/GUION_DEMOSTRACION_PROYECTO3.md`.
+
+Durante el recorrido se encontró y corrigió un defecto: `app_GuardarPago`
+insertaba el pago antes de validarlo, así que un pago rechazado por exceder el
+total devolvía error pero dejaba una fila *Pendiente*. Ahora el alta corre dentro
+de una transacción con `TRY/CATCH` y el rechazo no deja registro. Se actualizaron
+`SQL/06_Mantenimientos.sql` y `01_Script_Base_Datos/LavaFacil_Final.sql`, y se
+regeneró `02_Backup/LavaFacil.bak` con la corrección aplicada.
+
 ---
 
 ## 7. Notas
