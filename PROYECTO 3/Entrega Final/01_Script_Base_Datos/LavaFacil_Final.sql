@@ -3846,7 +3846,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    -- El umbral es un margen porcentual sobre el minimo de cada insumo.
     SET @UmbralAlerta = ISNULL(@UmbralAlerta, 10);
+    IF @UmbralAlerta < 0 SET @UmbralAlerta = 0;
 
     SELECT 
         i.IdInventario,
@@ -3856,7 +3858,10 @@ BEGIN
         i.CantidadMinima AS StockMinimo,
         i.FechaActualizacion,
         CASE 
-            WHEN i.Cantidad <= @UmbralAlerta THEN 'ALERTA: STOCK BAJO'
+            WHEN i.CantidadMinima > 0 AND i.Cantidad <= i.CantidadMinima * (1 + @UmbralAlerta / 100.0)
+                THEN 'ALERTA: STOCK BAJO'
+            WHEN i.CantidadMinima = 0 AND i.Cantidad <= 0
+                THEN 'ALERTA: STOCK BAJO'
             ELSE CHAR(211) + 'PTIMO'
         END AS EstadoStock
     FROM dbo.Inventario i

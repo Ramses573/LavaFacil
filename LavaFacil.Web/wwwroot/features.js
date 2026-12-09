@@ -341,7 +341,8 @@ function graficoPareto(filas, { formato = v => numero(v), prefijo = '' } = {}) {
 
 function graficoBarras(filas, { formato = v => String(v) } = {}) {
   if (!filas.length) return '';
-  const ancho = 780, etiquetaAncho = 200, margen = 10, altoFila = 34, valorAncho = 120;
+  const ancho = 780, etiquetaAncho = 200, margen = 10, altoFila = 34;
+  const valorAncho = Math.min(280, Math.max(120, ...filas.map(f => String(f.valorTexto ?? '').length * 6.6 + 16)));
   const barraX = etiquetaAncho + 12;
   const barraAncho = ancho - barraX - valorAncho - margen;
   const alto = filas.length * altoFila + margen * 2;
@@ -419,7 +420,7 @@ async function showReportes(version) {
         <label class="report-field"><span>Desde</span><input type="date" name="desde"></label>
         <label class="report-field"><span>Hasta</span><input type="date" name="hasta"></label>
         <label class="report-field"><span>Top de clientes</span><input type="number" name="top" min="1" max="100" value="10"></label>
-        <label class="report-field"><span>Umbral de stock</span><input type="number" name="umbral" min="1" max="1000" value="10"></label>
+        <label class="report-field"><span>Margen de alerta (%)</span><input type="number" name="umbral" min="0" max="500" value="10" title="Porcentaje sobre el stock mínimo para marcar alerta"></label>
       </div>
       <div class="report-tabs" role="group" aria-label="Informes disponibles">
         <button type="button" class="report-tab" id="btn-ventas" aria-pressed="false"><span class="report-tab-icon">▤</span>Ventas por servicio</button>
@@ -539,25 +540,33 @@ async function showReportes(version) {
     const vista = { titulo: 'Inventario y stock', nombre: 'LavaFacil_inventario_stock', filas: rows, columnas, html: '' };
     if (!rows.length) { vista.html = estadoVacio('Sin insumos registrados', 'Cargá insumos desde Administración para ver este informe.'); return vista; }
     const alertas = rows.filter(r => r.EstadoStock.includes('ALERTA'));
-    const orden = [...rows].sort((a, b) => Number(a.StockActual) - Number(b.StockActual)).slice(0, 12);
+    const coberturaDe = r => {
+      const actual = Number(r.StockActual) || 0;
+      const minimo = Number(r.StockMinimo) || 0;
+      return minimo > 0 ? actual * 100 / minimo : (actual > 0 ? 200 : 0);
+    };
+    const orden = [...rows].map(r => ({ ...r, _cobertura: coberturaDe(r) }))
+      .sort((a, b) => a._cobertura - b._cobertura).slice(0, 12);
+    const filasTabla = [...rows].sort((a, b) => coberturaDe(a) - coberturaDe(b));
+    columnas.push(['Cobertura %', r => Number(r.StockMinimo) > 0 ? (Number(r.StockActual) * 100 / Number(r.StockMinimo)).toFixed(1) : '']);
     vista.html =
       `<div class="report-chart-panel">${graficoBarras(orden.map(r => {
         const actual = Number(r.StockActual) || 0;
         const minimo = Number(r.StockMinimo) || 0;
         return {
           etiqueta: r.Insumo,
-          valor: actual,
-          marca: minimo,
+          valor: Math.min(r._cobertura, 300),
+          marca: 100,
           alerta: r.EstadoStock.includes('ALERTA'),
-          valorTexto: `${actual.toFixed(2)} / mín ${minimo.toFixed(2)}`,
+          valorTexto: `${actual.toFixed(2)} / mín ${minimo.toFixed(2)} · ${r._cobertura.toFixed(0)} %`,
           detalle: `${r.UnidadMedida} · ${r.EstadoStock}`
         };
-      }), { formato: v => Number(v).toFixed(2) })}` +
-      `<div class="chart-keys"><span><i class="key key-bar"></i>Stock actual</span><span><i class="key key-min"></i>Stock mínimo</span><span><i class="key key-alert"></i>Alerta por umbral</span></div>` +
-      `<p class="chart-caption">Los 12 insumos con menor existencia. La línea punteada marca el stock mínimo configurado.</p></div>` +
+      }), { formato: v => `${Number(v).toFixed(0)} %` })}` +
+      `<div class="chart-keys"><span><i class="key key-bar"></i>Cobertura del stock</span><span><i class="key key-min"></i>100 % = stock mínimo</span><span><i class="key key-alert"></i>Alerta</span></div>` +
+      `<p class="chart-caption">Cobertura = stock actual ÷ stock mínimo. Los 12 insumos con menor cobertura; las barras se limitan a 300 % y la etiqueta muestra los valores reales.</p></div>` +
       kpis([['Insumos', numero(rows.length)], ['En alerta', numero(alertas.length)], ['Óptimos', numero(rows.length - alertas.length)]]) +
-      `<div class="report-table"><table><thead><tr><th>Insumo</th><th class="num">Stock actual</th><th>Unidad</th><th class="num">Stock mínimo</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Insumo)}</td><td class="num">${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td class="num">${Number(r.StockMinimo).toFixed(2)}</td><td class="num">${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +
+      `<div class="report-table"><table><thead><tr><th>Insumo</th><th class="num">Stock actual</th><th>Unidad</th><th class="num">Stock mínimo</th><th class="num">Cobertura</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
+      filasTabla.map(r => `<tr><td class="name-cell">${escapeHtml(r.Insumo)}</td><td class="num">${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td class="num">${Number(r.StockMinimo).toFixed(2)}</td><td class="num">${Number(r.StockMinimo) > 0 ? coberturaDe(r).toFixed(0) + ' %' : '—'}</td><td class="num">${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +
       '</tbody></table></div>';
     return vista;
   }
