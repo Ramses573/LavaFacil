@@ -31,7 +31,9 @@ sealed class CorreoSmtp
 
         try
         {
+#pragma warning disable CA1416
             var json = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(ruta), null, DataProtectionScope.CurrentUser));
+#pragma warning restore CA1416
             var leida = JsonSerializer.Deserialize<ConfiguracionCorreo>(json, OpcionesJson);
             if (leida is null) return;
             if (string.IsNullOrWhiteSpace(leida.Host) || string.IsNullOrWhiteSpace(leida.Remitente)) return;

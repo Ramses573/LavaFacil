@@ -28,7 +28,11 @@ sealed class CorreoPedidos : BackgroundService
             if (!db.Configured || (!smtp.Configurado && !smtp.OutboxActivo)) continue;
             try { await ProcesarLoteAsync(stoppingToken); }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
-            catch (SqlException ex) { log.LogWarning("No se pudo procesar la cola de correo ({Number}).", ex.Number); }
+            catch (SqlException ex)
+            {
+                // 258 = wait timeout: se reintenta sin ensuciar el log mientras SQL no responda.
+                if (ex.Number != 258) log.LogWarning("No se pudo procesar la cola de correo ({Number}).", ex.Number);
+            }
             catch (Exception ex) { log.LogError(ex, "Error inesperado procesando la cola de correo."); }
         }
     }
