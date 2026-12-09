@@ -3,7 +3,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const app = $('#app');
 const footerYear = $('#footer-year');
 if (footerYear) footerYear.textContent = new Date().getFullYear();
-const state = { token: '', user: null, configured: false, needsAccount: false, connection: null, offline: false, clients: [], profile: null, change: '', historyClient: null, focusPassword: false, routeVersion: 0, mail: null, mailReady: false, correoConfigurado: false, mantenimientosReady: false, landing: false, activacionPendiente: false, correoVerificado: true };
+const state = { token: '', user: null, configured: false, needsAccount: false, connection: null, offline: false, clients: [], profile: null, change: '', historyClient: null, preferences: null, prefsLoaded: false, focusPassword: false, routeVersion: 0, mail: null, mailReady: false, correoConfigurado: false, mantenimientosReady: false, landing: false, activacionPendiente: false, correoVerificado: true };
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
 const currency = value => new Intl.NumberFormat('es-CR', { style:'currency', currency:'CRC', maximumFractionDigits:0 }).format(value);
 const isStaff = () => ['Empleado', 'Administrador'].includes(state.user?.role);
@@ -129,7 +129,9 @@ function setHeader() {
   if (!state.user) return;
   $('#account-name').textContent = state.profile ? state.profile.Nombre : state.user.name;
   $('#account-role').textContent = state.user.role;
-  $('#avatar').textContent = (state.profile?.Nombre || state.user.name).slice(0, 2).toUpperCase();
+  $('#avatar').innerHTML = state.preferences?.AvatarImagen
+    ? `<img src="${escapeHtml(state.preferences.AvatarImagen)}" alt="Foto de perfil">`
+    : escapeHtml((state.profile?.Nombre || state.user.name).slice(0, 2).toUpperCase());
   $('#clients-nav').hidden = !isStaff();
   $('#reportes-nav').hidden = !isStaff();
   $('#admin-nav').hidden = !isStaff();
@@ -341,10 +343,11 @@ async function route() {
     case 'reportes': await showReportes(version); break;
     default: await showHome(version);
   }
+  if (state.user && typeof cargarPreferencias === 'function') cargarPreferencias();
 }
 async function refreshToken() { const result = await request('bootstrap'); state.token = result.token; state.needsAccount = result.needsAccount; state.featuresReady = result.featuresReady; state.mantenimientosReady = !!result.mantenimientosReady; state.mailReady = !!result.mailReady; state.correoConfigurado = !!result.correoConfigurado; state.activacionPendiente = !!result.activacionPendiente; state.correoVerificado = result.correoVerificado !== false; if (!state.mailReady) state.mail = null; }
 $('#logout').addEventListener('click', async () => {
-  try { await request('logout', {}); state.user = null; state.profile = null; state.preferences = null; state.mail = null; state.landing = false; state.activacionPendiente = false; state.correoVerificado = true; document.documentElement.removeAttribute('data-theme'); state.connection = null; state.change = ''; await refreshToken(); location.hash = 'inicio'; await route(); }
+  try { await request('logout', {}); state.user = null; state.profile = null; state.preferences = null; state.prefsLoaded = false; state.mail = null; state.landing = false; state.activacionPendiente = false; state.correoVerificado = true; document.documentElement.removeAttribute('data-theme'); state.connection = null; state.change = ''; await refreshToken(); location.hash = 'inicio'; await route(); }
   catch (error) { notify(error.message); }
 });
 window.addEventListener('hashchange', route);

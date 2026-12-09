@@ -367,6 +367,7 @@ CREATE TABLE [dbo].[PerfilesApp](
 	[Avatar] [varchar](20) COLLATE Modern_Spanish_CI_AS NOT NULL,
 	[Tema] [varchar](20) COLLATE Modern_Spanish_CI_AS NOT NULL,
 	[Biografia] [nvarchar](200) COLLATE Modern_Spanish_CI_AS NOT NULL,
+	[AvatarImagen] [nvarchar](max) COLLATE Modern_Spanish_CI_AS NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[IdUsuario] ASC
@@ -2559,7 +2560,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 CREATE   PROCEDURE [dbo].[app_GuardarPreferencias]
-    @IdUsuario INT,@Avatar VARCHAR(20),@Tema VARCHAR(20),@Biografia NVARCHAR(200),@Direccion VARCHAR(250)=''
+    @IdUsuario INT,@Avatar VARCHAR(20),@Tema VARCHAR(20),@Biografia NVARCHAR(200),@Direccion VARCHAR(250)='',@AvatarImagen NVARCHAR(MAX)=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2567,10 +2568,15 @@ BEGIN
     EXEC dbo.app_Autorizar @IdUsuario;
     IF @Avatar NOT IN ('Iniciales','Burbuja','Gota','Camisa','Flor') OR @Tema NOT IN ('Oceano','Bosque','Violeta')
         THROW 50101,'Selecciona un avatar y tema válidos.',1;
+    IF @AvatarImagen IS NOT NULL AND LEN(@AvatarImagen)>0
+       AND (LEN(@AvatarImagen)>700000 OR @AvatarImagen NOT LIKE 'data:image/%')
+        THROW 50101,'La imagen del avatar no es válida o supera el tamaño permitido.',1;
     BEGIN TRANSACTION;
     IF EXISTS(SELECT 1 FROM dbo.PerfilesApp WITH(UPDLOCK,HOLDLOCK) WHERE IdUsuario=@IdUsuario)
-        UPDATE dbo.PerfilesApp SET Avatar=@Avatar,Tema=@Tema,Biografia=@Biografia WHERE IdUsuario=@IdUsuario;
-    ELSE INSERT dbo.PerfilesApp(IdUsuario,Avatar,Tema,Biografia) VALUES(@IdUsuario,@Avatar,@Tema,@Biografia);
+        UPDATE dbo.PerfilesApp SET Avatar=@Avatar,Tema=@Tema,Biografia=@Biografia,
+            AvatarImagen=NULLIF(@AvatarImagen,'') WHERE IdUsuario=@IdUsuario;
+    ELSE INSERT dbo.PerfilesApp(IdUsuario,Avatar,Tema,Biografia,AvatarImagen)
+        VALUES(@IdUsuario,@Avatar,@Tema,@Biografia,NULLIF(@AvatarImagen,''));
     UPDATE c SET Direccion=@Direccion FROM dbo.Clientes c JOIN dbo.Usuarios u ON u.IdCliente=c.IdCliente WHERE u.IdUsuario=@IdUsuario;
     COMMIT;
     EXEC dbo.app_Preferencias @IdUsuario;
@@ -2757,7 +2763,7 @@ BEGIN
     SET NOCOUNT ON;
     EXEC dbo.app_Autorizar @IdUsuario;
     SELECT COALESCE(p.Avatar,'Iniciales') AS Avatar,COALESCE(p.Tema,'Oceano') AS Tema,
-        COALESCE(p.Biografia,N'') AS Biografia,c.Direccion
+        COALESCE(p.Biografia,N'') AS Biografia,c.Direccion,p.AvatarImagen
     FROM dbo.Usuarios u LEFT JOIN dbo.PerfilesApp p ON p.IdUsuario=u.IdUsuario
     LEFT JOIN dbo.Clientes c ON c.IdCliente=u.IdCliente WHERE u.IdUsuario=@IdUsuario;
 END;
