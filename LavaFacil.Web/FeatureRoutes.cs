@@ -12,6 +12,13 @@ static class FeatureRoutes
     static SqlParameter Money(string name, decimal value) => new(name, SqlDbType.Decimal) { Precision=10, Scale=2, Value=value };
     static SqlParameter Date(string name, DateOnly? value) => new(name, SqlDbType.Date) { Value = value is null ? DBNull.Value : value.Value.ToDateTime(TimeOnly.MinValue) };
     static string Text(string? value, int max) { if (value?.Length>max) throw new ArgumentException($"El texto admite hasta {max} caracteres."); return value?.Trim() ?? ""; }
+    static SqlParameter AvatarImagen(string? value) {
+        if (string.IsNullOrWhiteSpace(value)) return new SqlParameter("AvatarImagen", SqlDbType.NVarChar, -1) { Value = DBNull.Value };
+        var imagen = value.Trim();
+        if (imagen.Length > 700000 || !imagen.StartsWith("data:image/", StringComparison.Ordinal))
+            throw new ArgumentException("La imagen del avatar no es valida o supera el tamano permitido.");
+        return new SqlParameter("AvatarImagen", SqlDbType.NVarChar, -1) { Value = imagen };
+    }
     static void Number(decimal value, bool positive=false) { if(value<0 || (positive && value==0) || value>99999999.99m || decimal.Round(value,2)!=value) throw new ArgumentException("Usa importes positivos con máximo dos decimales y dentro del rango permitido."); }
     public static void Map(RouteGroupBuilder api)
     {
@@ -47,7 +54,8 @@ static class FeatureRoutes
         api.MapGet("/preferences",async(HttpContext ctx,Database db)=>await db.Call("app_Preferencias",new[]{Database.Id(ctx)}));
         api.MapPost("/preferences",async(PreferencesInput input,HttpContext ctx,Database db)=>await db.Call("app_GuardarPreferencias",new[]{Database.Id(ctx),
             Database.Param("Avatar",Text(input.Avatar,20),20),Database.Param("Tema",Text(input.Theme,20),20),
-            new SqlParameter("Biografia",SqlDbType.NVarChar,200){Value=Text(input.Bio,200)},Database.Param("Direccion",Text(input.Address,250),250)}));
+            new SqlParameter("Biografia",SqlDbType.NVarChar,200){Value=Text(input.Bio,200)},Database.Param("Direccion",Text(input.Address,250),250),
+            AvatarImagen(input.AvatarImagen)}));
         api.MapPost("/client-account",async(ClientAccountInput input,HttpContext ctx,Database db)=>{
             Database.Required(input.Username,"Usuario",50); AppPasswords.CheckNew(input.Password);
             // Autorizar antes de invertir trabajo en el hash.
@@ -111,7 +119,7 @@ record ServiceInput(int? Id,string Name,string? Description,string ChargeType,de
 record OrderLine(int ServiceId,decimal Quantity);
 record OrderInput(int? ClientId,string? Notes,OrderLine[] Lines);
 record OrderStatus(string Status);
-record PreferencesInput(string Avatar,string Theme,string? Bio,string? Address);
+record PreferencesInput(string Avatar,string Theme,string? Bio,string? Address,string? AvatarImagen);
 record ClientAccountInput(int ClientId,string Username,string Password);
 record ClientEditInput(string Identity,string Name,string LastName,string Phone,string Email,string? Address);
 record ClientStatusInput(bool Active);
