@@ -69,3 +69,7 @@ resultados.json
 Tests/ComprobantePdf.Pruebas/bin/
 Tests/ComprobantePdf.Pruebas/obj/
 Tests/ComprobantePdf.Pruebas/TestResults/
+
+# Logs de ejecucion local
+app.log
+app.err.log
