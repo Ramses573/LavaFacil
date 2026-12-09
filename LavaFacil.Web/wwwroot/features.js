@@ -174,6 +174,107 @@ showClients=async function(version){await originalShowClients(version);if(versio
 const paletaReportes = ['#2f7d6d','#4aa3a2','#7fb069','#e0a458','#c9605a','#8c78b5','#5a9bd4','#b58a5a'];
 
 function cortarTexto(texto, maximo) { const t = String(texto ?? ''); return t.length > maximo ? t.slice(0, maximo - 1) + '…' : t; }
+const nombreCorto = texto => {
+  const s = String(texto ?? '').replace(/^Lavado de /i, '').replace(/^Lavado, /i, '');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+};
+
+const compacto = (valor, prefijo = '') => {
+  const n = Number(valor) || 0;
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return prefijo + (n / 1e6).toLocaleString('es-CR', { maximumFractionDigits: 1 }) + ' M';
+  if (abs >= 1e3) return prefijo + (n / 1e3).toLocaleString('es-CR', { maximumFractionDigits: 1 }) + ' mil';
+  return prefijo + numero(Math.round(n));
+};
+
+const mesesCortos = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+const mesCorto = periodo => {
+  const m = /^(\d{1,2})\//.exec(String(periodo || ''));
+  return m ? mesesCortos[Number(m[1]) - 1] || periodo : periodo;
+};
+
+function kpis(items) {
+  return `<div class="report-kpis">${items.map(([etiqueta, valor]) =>
+    `<div class="report-kpi"><span>${escapeHtml(etiqueta)}</span><strong>${escapeHtml(valor)}</strong></div>`).join('')}</div>`;
+}
+
+function herramientas(titulo, filas, etiqueta = 'fila(s)') {
+  return `<div class="report-tools"><div class="report-tools-title"><h2>${escapeHtml(titulo)}</h2><span class="report-chip">${numero(filas)} ${etiqueta}</span></div>` +
+    `<button type="button" class="button light report-csv" id="btn-csv">Descargar CSV</button></div>`;
+}
+
+function estadoVacio(titulo, texto) {
+  return `<div class="report-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><h2>${escapeHtml(titulo)}</h2><p>${escapeHtml(texto)}</p></div>`;
+}
+
+const cargaReporte = `<div class="report-loading" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><p>Consultando datos…</p></div>`;
+
+function graficoLineas(filas, { formato = v => numero(v), unidad = '', prefijo = '' } = {}) {
+  if (!filas.length) return '';
+  const ancho = 860, alto = 300, ml = 82, mr = 26, mt = 28, mb = 52;
+  const iw = ancho - ml - mr, ih = alto - mt - mb;
+  const valores = filas.map(f => Number(f.valor) || 0);
+  const maximo = Math.max(1, ...valores);
+  const minimo = Math.min(...valores);
+  const paso = Math.pow(10, Math.floor(Math.log10(maximo)));
+  let base = Math.max(0, Math.floor((minimo * 0.92) / paso) * paso);
+  let techo = Math.ceil((maximo * 1.05) / paso) * paso;
+  if (techo <= base) techo = base + paso;
+  const rango = techo - base;
+  const x = i => ml + (filas.length === 1 ? iw / 2 : (i * iw) / (filas.length - 1));
+  const y = v => mt + ih - ((Math.max(base, Math.min(techo, v)) - base) / rango) * ih;
+  const puntos = filas.map((f, i) => `${x(i).toFixed(1)},${y(Number(f.valor) || 0).toFixed(1)}`);
+  const rejilla = [0, .25, .5, .75, 1].map(t => {
+    const vy = mt + ih - t * ih;
+    return `<line x1="${ml}" y1="${vy}" x2="${ancho - mr}" y2="${vy}" class="chart-grid"></line>` +
+      `<text x="${ml - 12}" y="${vy + 4}" text-anchor="end" class="chart-axis">${escapeHtml(compacto(base + rango * t, prefijo))}</text>`;
+  }).join('');
+  const etiquetas = filas.map((f, i) =>
+    `<text x="${x(i).toFixed(1)}" y="${alto - mb + 24}" text-anchor="middle" class="chart-axis chart-axis-x">${escapeHtml(mesCorto(f.etiqueta))}</text>`).join('');
+  const nodos = filas.map((f, i) =>
+    `<g class="chart-point"><title>${escapeHtml(f.etiqueta)}: ${escapeHtml(formato(f.valor))}${f.detalle ? ' · ' + escapeHtml(f.detalle) : ''}</title>` +
+    `<circle cx="${x(i).toFixed(1)}" cy="${y(Number(f.valor) || 0).toFixed(1)}" r="4.5"></circle></g>`).join('');
+  const area = `M ${ml} ${mt + ih} L ${puntos.join(' L ')} L ${ancho - mr} ${mt + ih} Z`;
+  return `<div class="chart-frame"><svg class="chart-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Serie mensual con ${filas.length} puntos">` +
+    `${rejilla}${etiquetas}<path d="${area}" class="chart-area"></path><polyline points="${puntos.join(' ')}" class="chart-line"></polyline>${nodos}</svg>` +
+    `<p class="chart-caption">${escapeHtml(unidad)}</p></div>`;
+}
+
+function graficoPareto(filas, { formato = v => numero(v), prefijo = '' } = {}) {
+  if (!filas.length) return '';
+  const ancho = 860, alto = 340, ml = 82, mr = 58, mt = 26, mb = 92;
+  const iw = ancho - ml - mr, ih = alto - mt - mb;
+  const valores = filas.map(f => Number(f.Ingreso) || 0);
+  const maximo = Math.max(1, ...valores);
+  const paso10 = Math.pow(10, Math.floor(Math.log10(maximo)));
+  const techo = Math.ceil(maximo / paso10) * paso10;
+  const n = filas.length;
+  const paso = iw / Math.max(1, n);
+  const barra = Math.min(62, paso * 0.56);
+  const xBarra = i => ml + paso * i + (paso - barra) / 2;
+  const centro = i => xBarra(i) + barra / 2;
+  const y = v => mt + ih - (Math.max(0, v) / techo) * ih;
+  const yPct = p => mt + ih - (Math.max(0, Math.min(100, p)) / 100) * ih;
+  const rejilla = [0, 25, 50, 75, 100].map(p => {
+    const vy = yPct(p);
+    return `<line x1="${ml}" y1="${vy}" x2="${ancho - mr}" y2="${vy}" class="chart-grid"></line>` +
+      `<text x="${ml - 12}" y="${vy + 4}" text-anchor="end" class="chart-axis">${escapeHtml(compacto(techo * p / 100, prefijo))}</text>` +
+      `<text x="${ancho - mr + 10}" y="${vy + 4}" class="chart-axis">${p} %</text>`;
+  }).join('');
+  const barras = filas.map((f, i) => {
+    const valor = Number(f.Ingreso) || 0;
+    const altoBarra = Math.max(2, mt + ih - y(valor));
+    return `<g><title>${escapeHtml(f.Servicio)}: ${escapeHtml(formato(valor))} · ${Number(f.ParticipacionPorcentual).toFixed(2)} % del total</title>` +
+      `<rect x="${xBarra(i).toFixed(1)}" y="${y(valor).toFixed(1)}" width="${barra.toFixed(1)}" height="${altoBarra.toFixed(1)}" rx="6" class="chart-bar"></rect>` +
+      `<text x="${centro(i).toFixed(1)}" y="${alto - mb + 16}" text-anchor="end" transform="rotate(-22 ${centro(i).toFixed(1)} ${alto - mb + 16})" class="chart-axis chart-axis-x">${escapeHtml(cortarTexto(nombreCorto(f.Servicio), 18))}</text></g>`;
+  }).join('');
+  const linea = filas.map((f, i) => `${centro(i).toFixed(1)},${yPct(Number(f.ParticipacionAcumulada) || 0).toFixed(1)}`).join(' ');
+  const nodos = filas.map((f, i) =>
+    `<circle cx="${centro(i).toFixed(1)}" cy="${yPct(Number(f.ParticipacionAcumulada) || 0).toFixed(1)}" r="4" class="chart-dot"></circle>`).join('');
+  return `<div class="chart-frame"><svg class="chart-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Pareto de ingresos por servicio con curva acumulada">` +
+    `${rejilla}${barras}<polyline points="${linea}" class="chart-line chart-line-pareto"></polyline>${nodos}</svg>` +
+    `<div class="chart-keys"><span><i class="key key-bar"></i>Ingreso por servicio</span><span><i class="key key-line"></i>% acumulado</span></div></div>`;
+}
 
 function graficoBarras(filas, { formato = v => String(v) } = {}) {
   if (!filas.length) return '';
@@ -193,7 +294,7 @@ function graficoBarras(filas, { formato = v => String(v) } = {}) {
     const color = f.alerta ? paletaReportes[4] : paletaReportes[0];
     const detalle = f.detalle ? ` · ${f.detalle}` : '';
     return `<g><title>${escapeHtml(f.etiqueta)}: ${escapeHtml(formato(valor) + detalle)}</title>` +
-      `<text x="${etiquetaAncho}" y="${base - 6}" text-anchor="end" class="chart-label">${escapeHtml(cortarTexto(f.etiqueta, 26))}</text>` +
+      `<text x="${etiquetaAncho}" y="${base - 6}" text-anchor="end" class="chart-label">${escapeHtml(cortarTexto(f.corto ?? f.etiqueta, 26))}</text>` +
       `<rect x="${barraX}" y="${base - 20}" width="${barraAncho}" height="20" rx="5" class="chart-track"></rect>` +
       `<rect x="${barraX}" y="${base - 20}" width="${largo.toFixed(1)}" height="20" rx="5" fill="${color}"></rect>` +
       marcaSvg +
@@ -214,7 +315,13 @@ function graficoDona(filas, { formato = v => numero(v), unidad = '' } = {}) {
     acumulado += largo;
     return arco;
   }).join('');
-  const leyenda = filas.map((f, i) => `<li><span class="chart-swatch" style="background:${paletaReportes[i % paletaReportes.length]}"></span><span>${escapeHtml(f.etiqueta)}</span><strong>${escapeHtml(formato(f.valor))}</strong></li>`).join('');
+  const leyenda = filas.map((f, i) => {
+    const valor = Number(f.valor) || 0;
+    const pct = total ? (valor * 100 / total).toFixed(1) : '0.0';
+    return `<li><span class="chart-swatch sw${i % paletaReportes.length}"></span>` +
+      `<span class="chart-legend-label">${escapeHtml(f.etiqueta)}</span>` +
+      `<span class="chart-legend-value"><strong>${escapeHtml(formato(valor))}</strong><small>${pct} %</small></span></li>`;
+  }).join('');
   return `<div class="chart-donut"><svg class="chart-donut-svg" viewBox="0 0 180 180" role="img" aria-label="Distribución por estado">${arcos}<text x="90" y="86" text-anchor="middle" class="chart-total">${escapeHtml(numero(total))}</text><text x="90" y="108" text-anchor="middle" class="chart-subtotal">${escapeHtml(unidad)}</text></svg><ul class="chart-legend">${leyenda}</ul></div>`;
 }
 
@@ -238,20 +345,32 @@ function descargarCsv(nombre, columnas, filas) {
 async function showReportes(version) {
   page('Reportes de gestión', 'Análisis de información para toma de decisiones',
     '<span class="hint">Filtra por rango de fechas, revisa los gráficos y descarga los resultados en CSV</span>',
-    `<section class="card filters report-filter" id="report-filter">
-      <label>Desde<input type="date" name="desde"></label>
-      <label>Hasta<input type="date" name="hasta"></label>
-      <label>Top N clientes<input type="number" name="top" min="1" max="100" value="10" style="max-width:100px"></label>
-      <label>Umbral stock<input type="number" name="umbral" min="1" max="1000" value="10" style="max-width:100px"></label>
-      <button type="button" class="button primary" id="btn-ventas">Ventas por Servicio</button>
-      <button type="button" class="button mint" id="btn-top-clientes">Top Clientes</button>
-      <button type="button" class="button light" id="btn-rendimiento">Rendimiento Pedidos</button>
-      <button type="button" class="button light" id="btn-inventario">Inventario / Stock</button>
-      <button type="button" class="button light" id="btn-crecimiento">Análisis de Crecimiento</button>
+    `<div class="reportes">
+    <section class="card report-panel report-filter" id="report-filter">
+      <div class="report-filter-head">
+        <div>
+          <h2>Filtros del informe</h2>
+          <p class="subtle">Define el periodo y los parámetros de cada reporte.</p>
+        </div>
+      </div>
+      <div class="report-fields">
+        <label class="report-field"><span>Desde</span><input type="date" name="desde"></label>
+        <label class="report-field"><span>Hasta</span><input type="date" name="hasta"></label>
+        <label class="report-field"><span>Top de clientes</span><input type="number" name="top" min="1" max="100" value="10"></label>
+        <label class="report-field"><span>Umbral de stock</span><input type="number" name="umbral" min="1" max="1000" value="10"></label>
+      </div>
+      <div class="report-tabs" role="group" aria-label="Informes disponibles">
+        <button type="button" class="report-tab" id="btn-ventas" aria-pressed="false"><span class="report-tab-icon">▤</span>Ventas por servicio</button>
+        <button type="button" class="report-tab" id="btn-top-clientes" aria-pressed="false"><span class="report-tab-icon">★</span>Top clientes</button>
+        <button type="button" class="report-tab" id="btn-rendimiento" aria-pressed="false"><span class="report-tab-icon">◎</span>Rendimiento de pedidos</button>
+        <button type="button" class="report-tab" id="btn-inventario" aria-pressed="false"><span class="report-tab-icon">▦</span>Inventario y stock</button>
+        <button type="button" class="report-tab" id="btn-crecimiento" aria-pressed="false"><span class="report-tab-icon">↗</span>Análisis de crecimiento</button>
+      </div>
     </section>
-    <section class="card table-card report-output" id="report-output">
-      <p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>
+    <section class="card report-panel report-output" id="report-output" aria-live="polite">
+      ${estadoVacio('Elegí un informe', 'Seleccioná uno de los reportes de arriba para ver sus gráficos y tablas.')}
     </section>
+    </div>
     <p class="footer-status"></p>`);
 
   function getFiltros() {
@@ -264,10 +383,18 @@ async function showReportes(version) {
     };
   }
 
+  function marcar(boton) {
+    document.querySelectorAll('#report-filter .report-tab').forEach(b => {
+      const activo = b === boton;
+      b.classList.toggle('is-active', activo);
+      b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    });
+  }
+
   async function cargar(endpoint, renderFn, boton) {
     const box = $('#report-output');
-    document.querySelectorAll('#report-filter button').forEach(b => b.classList.toggle('is-active', b === boton));
-    box.innerHTML = '<p class="subtle">Consultando…</p>';
+    marcar(boton);
+    box.innerHTML = cargaReporte;
     try {
       const filtros = getFiltros();
       const params = new URLSearchParams();
@@ -282,71 +409,81 @@ async function showReportes(version) {
       const vista = renderFn(result.rows);
       const rango = [filtros.desde, filtros.hasta].filter(Boolean).join('_') || new Date().toISOString().slice(0, 10);
       box.innerHTML = vista.filas.length
-        ? `<div class="report-tools"><span>${escapeHtml(vista.titulo)} · ${vista.filas.length} fila(s)</span><button type="button" class="button light" id="btn-csv">Descargar CSV</button></div>${vista.html}`
+        ? herramientas(vista.titulo, vista.filas.length) + vista.html
         : vista.html;
       const btnCsv = $('#btn-csv');
       if (btnCsv) btnCsv.onclick = () => descargarCsv(`${vista.nombre}_${rango}.csv`, vista.columnas, vista.filas);
     } catch (e) {
       if (version === state.routeVersion) displayError(e.message, $('#page-error'));
-      box.innerHTML = '<p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>';
+      box.innerHTML = estadoVacio('No se pudo cargar el informe', 'Revisá el rango de fechas e intentá de nuevo.');
     }
   }
 
   function tablaVentas(rows) {
     const columnas = [['Servicio', r => r.Servicio], ['Categoría', r => r.Categoria], ['Precio unitario', r => r.PrecioUnitario], ['Cantidad vendida', r => r.TotalCantidadVendida], ['Ingreso total', r => r.IngresoTotalGenerado], ['Pedidos', r => r.TotalPedidosDistintos]];
     const vista = { titulo: 'Ventas por servicio', nombre: 'LavaFacil_ventas_por_servicio', filas: rows, columnas, html: '' };
-    if (!rows.length) { vista.html = '<p class="subtle">Sin datos en el rango seleccionado.</p>'; return vista; }
+    if (!rows.length) { vista.html = estadoVacio('Sin ventas en el periodo', 'Probá con otro rango de fechas.'); return vista; }
     const totalIngresos = rows.reduce((s, r) => s + Number(r.IngresoTotalGenerado), 0);
     const totalCant = rows.reduce((s, r) => s + Number(r.TotalCantidadVendida), 0);
     const top = [...rows].sort((a, b) => Number(b.IngresoTotalGenerado) - Number(a.IngresoTotalGenerado)).slice(0, 8);
-    vista.html = `<div class="report-chart">${graficoBarras(top.map(r => ({ etiqueta: r.Servicio, valor: Number(r.IngresoTotalGenerado), detalle: `${Number(r.TotalCantidadVendida).toFixed(2)} vendidos` })), { formato: v => currency(v) })}</div>` +
-      `<div class="report-summary">Total servicios: ${rows.length} · Cantidad vendida: ${totalCant.toFixed(2)} · Ingreso total: ${currency(totalIngresos)}</div>` +
-      `<table><thead><tr><th>Servicio</th><th>Categoría</th><th>Precio Unit.</th><th>Cant. Vendida</th><th>Ingreso Total</th><th>Pedidos</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td>${escapeHtml(r.Servicio)}</td><td>${escapeHtml(r.Categoria)}</td><td class="price">${currency(r.PrecioUnitario)}</td><td>${Number(r.TotalCantidadVendida).toFixed(2)}</td><td class="price">${currency(r.IngresoTotalGenerado)}</td><td>${r.TotalPedidosDistintos}</td></tr>`).join('') +
-      '</tbody></table>';
+    const pct = r => totalIngresos ? (Number(r.IngresoTotalGenerado) * 100 / totalIngresos).toFixed(1) : '0.0';
+    vista.html =
+      `<div class="report-chart-panel">${graficoBarras(top.map(r => ({ etiqueta: r.Servicio, corto: nombreCorto(r.Servicio), valor: Number(r.IngresoTotalGenerado), detalle: `${pct(r)} % del ingreso` })), { formato: v => currency(v) })}</div>` +
+      kpis([['Servicios', numero(rows.length)], ['Cantidad vendida', totalCant.toLocaleString('es-CR', { maximumFractionDigits: 2 })], ['Ingreso total', currency(totalIngresos)]]) +
+      `<div class="report-table"><table><thead><tr><th>Servicio</th><th>Categoría</th><th class="num">Precio unit.</th><th class="num">Cant. vendida</th><th class="num">Ingreso total</th><th class="num">% ingreso</th><th class="num">Pedidos</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Servicio)}</td><td>${escapeHtml(r.Categoria)}</td><td class="num">${currency(r.PrecioUnitario)}</td><td class="num">${Number(r.TotalCantidadVendida).toFixed(2)}</td><td class="num price">${currency(r.IngresoTotalGenerado)}</td><td class="num">${pct(r)} %</td><td class="num">${numero(r.TotalPedidosDistintos)}</td></tr>`).join('') +
+      '</tbody></table></div>';
     return vista;
   }
 
   function tablaTopClientes(rows) {
     const columnas = [['Cliente', r => r.NombreCompleto], ['Cédula', r => r.Cedula], ['Teléfono', r => r.Telefono], ['Email', r => r.Email], ['Pedidos', r => r.TotalPedidosRealizados], ['Monto total', r => r.MontoTotalGastado], ['Último pedido', r => r.FechaUltimoPedido]];
     const vista = { titulo: 'Top clientes', nombre: 'LavaFacil_top_clientes', filas: rows, columnas, html: '' };
-    if (!rows.length) { vista.html = '<p class="subtle">Sin clientes en el rango seleccionado.</p>'; return vista; }
+    if (!rows.length) { vista.html = estadoVacio('Sin clientes en el periodo', 'Probá con otro rango de fechas.'); return vista; }
     const totalGastado = rows.reduce((s, r) => s + Number(r.MontoTotalGastado), 0);
+    const totalPedidos = rows.reduce((s, r) => s + Number(r.TotalPedidosRealizados), 0);
     const top = [...rows].sort((a, b) => Number(b.MontoTotalGastado) - Number(a.MontoTotalGastado)).slice(0, 10);
-    vista.html = `<div class="report-chart">${graficoBarras(top.map(r => ({ etiqueta: r.NombreCompleto, valor: Number(r.MontoTotalGastado), detalle: `${r.TotalPedidosRealizados} pedidos` })), { formato: v => currency(v) })}</div>` +
-      `<div class="report-summary">Top ${rows.length} clientes · Gasto total: ${currency(totalGastado)}</div>` +
-      `<table><thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Email</th><th>Pedidos</th><th>Monto Total</th><th>Último Pedido</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td>${escapeHtml(r.NombreCompleto)}</td><td>${escapeHtml(r.Cedula)}</td><td>${escapeHtml(r.Telefono)}</td><td>${escapeHtml(r.Email)}</td><td>${r.TotalPedidosRealizados}</td><td class="price">${currency(r.MontoTotalGastado)}</td><td>${dateText(r.FechaUltimoPedido)}</td></tr>`).join('') +
-      '</tbody></table>';
+    const pct = r => totalGastado ? (Number(r.MontoTotalGastado) * 100 / totalGastado).toFixed(1) : '0.0';
+    vista.html =
+      `<div class="report-chart-panel">${graficoBarras(top.map(r => ({ etiqueta: r.NombreCompleto, valor: Number(r.MontoTotalGastado), detalle: `${r.TotalPedidosRealizados} pedidos · ${pct(r)} % del gasto` })), { formato: v => currency(v) })}</div>` +
+      kpis([['Clientes', numero(rows.length)], ['Pedidos', numero(totalPedidos)], ['Gasto total', currency(totalGastado)], ['Ticket promedio', currency(totalPedidos ? totalGastado / totalPedidos : 0)]]) +
+      `<div class="report-table"><table><thead><tr><th>Cliente</th><th>Cédula</th><th>Teléfono</th><th>Email</th><th class="num">Pedidos</th><th class="num">Monto total</th><th class="num">% gasto</th><th>Último pedido</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.NombreCompleto)}</td><td>${escapeHtml(r.Cedula)}</td><td>${escapeHtml(r.Telefono)}</td><td>${escapeHtml(r.Email)}</td><td class="num">${numero(r.TotalPedidosRealizados)}</td><td class="num price">${currency(r.MontoTotalGastado)}</td><td class="num">${pct(r)} %</td><td class="num">${dateText(r.FechaUltimoPedido)}</td></tr>`).join('') +
+      '</tbody></table></div>';
     return vista;
   }
 
   function tablaRendimiento(rows) {
     const columnas = [['Estado', r => r.Estado], ['Pedidos', r => r.CantidadPedidos], ['Valor total', r => r.ValorTotalPedidos], ['Promedio', r => r.PromedioValorPedido], ['Primer pedido', r => r.PrimerPedidoEnRango], ['Último pedido', r => r.UltimoPedidoEnRango]];
     const vista = { titulo: 'Rendimiento de pedidos', nombre: 'LavaFacil_rendimiento_pedidos', filas: rows, columnas, html: '' };
-    if (!rows.length) { vista.html = '<p class="subtle">Sin pedidos en el rango seleccionado.</p>'; return vista; }
+    if (!rows.length) { vista.html = estadoVacio('Sin pedidos en el periodo', 'Probá con otro rango de fechas.'); return vista; }
     const totalPedidos = rows.reduce((s, r) => s + Number(r.CantidadPedidos), 0);
     const totalValor = rows.reduce((s, r) => s + Number(r.ValorTotalPedidos), 0);
     const orden = [...rows].sort((a, b) => Number(b.CantidadPedidos) - Number(a.CantidadPedidos));
-    vista.html = `<div class="report-chart">${graficoDona(orden.map(r => ({ etiqueta: r.Estado, valor: Number(r.CantidadPedidos) })), { formato: v => numero(v), unidad: 'pedidos' })}</div>` +
-      `<div class="report-summary">Estados: ${rows.length} · Pedidos totales: ${totalPedidos} · Valor total: ${currency(totalValor)}</div>` +
-      `<table><thead><tr><th>Estado</th><th>Pedidos</th><th>Valor Total</th><th>Promedio</th><th>Primer Pedido</th><th>Último Pedido</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td>${r.CantidadPedidos}</td><td class="price">${currency(r.ValorTotalPedidos)}</td><td class="price">${currency(r.PromedioValorPedido)}</td><td>${dateText(r.PrimerPedidoEnRango)}</td><td>${dateText(r.UltimoPedidoEnRango)}</td></tr>`).join('') +
-      '</tbody></table>';
+    vista.html =
+      `<div class="report-chart-panel">${graficoDona(orden.map(r => ({ etiqueta: r.Estado, valor: Number(r.CantidadPedidos) })), { formato: v => numero(v), unidad: 'pedidos' })}</div>` +
+      kpis([['Estados', numero(rows.length)], ['Pedidos', numero(totalPedidos)], ['Valor total', currency(totalValor)], ['Ticket promedio', currency(totalPedidos ? totalValor / totalPedidos : 0)]]) +
+      `<div class="report-table"><table><thead><tr><th>Estado</th><th class="num">Pedidos</th><th class="num">% pedidos</th><th class="num">Valor total</th><th class="num">Promedio</th><th>Primer pedido</th><th>Último pedido</th></tr></thead><tbody>` +
+      rows.map(r => {
+        const pct = totalPedidos ? (Number(r.CantidadPedidos) * 100 / totalPedidos).toFixed(1) : '0.0';
+        return `<tr><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td class="num">${numero(r.CantidadPedidos)}</td><td class="num">${pct} %</td><td class="num price">${currency(r.ValorTotalPedidos)}</td><td class="num">${currency(r.PromedioValorPedido)}</td><td class="num">${dateText(r.PrimerPedidoEnRango)}</td><td class="num">${dateText(r.UltimoPedidoEnRango)}</td></tr>`;
+      }).join('') +
+      '</tbody></table></div>';
     return vista;
   }
 
   function tablaInventario(rows) {
     const columnas = [['Insumo', r => r.Insumo], ['Stock actual', r => r.StockActual], ['Unidad', r => r.UnidadMedida], ['Stock mínimo', r => r.StockMinimo], ['Actualizado', r => r.FechaActualizacion], ['Estado', r => r.EstadoStock]];
     const vista = { titulo: 'Inventario y stock', nombre: 'LavaFacil_inventario_stock', filas: rows, columnas, html: '' };
-    if (!rows.length) { vista.html = '<p class="subtle">Sin insumos registrados.</p>'; return vista; }
+    if (!rows.length) { vista.html = estadoVacio('Sin insumos registrados', 'Cargá insumos desde Administración para ver este informe.'); return vista; }
     const alertas = rows.filter(r => r.EstadoStock.includes('ALERTA'));
     const orden = [...rows].sort((a, b) => Number(b.EstadoStock.includes('ALERTA')) - Number(a.EstadoStock.includes('ALERTA')) || Number(b.StockActual) - Number(a.StockActual)).slice(0, 12);
-    vista.html = `<div class="report-chart">${graficoBarras(orden.map(r => ({ etiqueta: r.Insumo, valor: Number(r.StockActual), marca: Number(r.StockMinimo), alerta: r.EstadoStock.includes('ALERTA'), detalle: `mínimo ${Number(r.StockMinimo).toFixed(2)}` })), { formato: v => Number(v).toFixed(2) })}</div>` +
-      `<div class="report-summary">Insumos: ${rows.length} · ${alertas.length} con stock bajo · Línea punteada = stock mínimo</div>` +
-      `<table><thead><tr><th>Insumo</th><th>Stock Actual</th><th>Unidad</th><th>Stock Mínimo</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td>${escapeHtml(r.Insumo)}</td><td>${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td>${Number(r.StockMinimo).toFixed(2)}</td><td>${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +
-      '</tbody></table>';
+    vista.html =
+      `<div class="report-chart-panel">${graficoBarras(orden.map(r => ({ etiqueta: r.Insumo, valor: Number(r.StockActual), marca: Number(r.StockMinimo), alerta: r.EstadoStock.includes('ALERTA'), detalle: `${Number(r.StockActual).toFixed(2)} ${r.UnidadMedida} · mínimo ${Number(r.StockMinimo).toFixed(2)}` })), { formato: v => Number(v).toFixed(2) })}</div>` +
+      kpis([['Insumos', numero(rows.length)], ['En alerta', numero(alertas.length)], ['Óptimos', numero(rows.length - alertas.length)]]) +
+      `<div class="report-table"><table><thead><tr><th>Insumo</th><th class="num">Stock actual</th><th>Unidad</th><th class="num">Stock mínimo</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Insumo)}</td><td class="num">${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td class="num">${Number(r.StockMinimo).toFixed(2)}</td><td class="num">${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +
+      '</tbody></table></div>';
     return vista;
   }
 
@@ -359,47 +496,53 @@ async function showReportes(version) {
   function tablaCrecimiento(rows) {
     const columnas = [['Periodo', r => r.Periodo], ['Pedidos', r => r.Pedidos], ['Clientes', r => r.Clientes], ['Ingresos', r => r.Ingresos], ['Ticket promedio', r => r.TicketPromedio], ['Mes anterior', r => r.IngresosMesAnterior], ['Variación %', r => r.VariacionPorcentual], ['Acumulado', r => r.IngresoAcumulado]];
     const vista = { titulo: 'Crecimiento mensual', nombre: 'LavaFacil_crecimiento_mensual', filas: rows, columnas, html: '' };
-    if (!rows.length) { vista.html = '<p class="subtle">Sin pedidos en el rango seleccionado.</p>'; return vista; }
+    if (!rows.length) { vista.html = estadoVacio('Sin datos de crecimiento', 'Probá con otro rango de fechas.'); return vista; }
     const totales = rows.reduce((s, r) => s + Number(r.Ingresos), 0);
+    const totalPedidos = rows.reduce((s, r) => s + Number(r.Pedidos), 0);
     const mejor = rows.reduce((a, b) => (Number(b.VariacionPorcentual) || 0) > (Number(a.VariacionPorcentual) || 0) ? b : a, rows[0]);
     const peor = rows.reduce((a, b) => (Number(b.VariacionPorcentual) || 0) < (Number(a.VariacionPorcentual) || 0) ? b : a, rows[0]);
-    vista.html = `<div class="report-chart">${graficoBarras(rows.map(r => ({
+    vista.html =
+      `<div class="report-chart-panel">${graficoLineas(rows.map(r => ({
         etiqueta: r.Periodo,
         valor: Number(r.Ingresos),
         detalle: r.VariacionPorcentual === null ? 'primer mes' : `${Number(r.VariacionPorcentual).toFixed(2)} % vs mes anterior`
-      })), { formato: v => currency(v) })}</div>` +
-      `<div class="report-summary">Meses: ${rows.length} · Ingreso acumulado: ${currency(totales)} · Mejor mes: ${escapeHtml(mejor.Periodo)} (${Number(mejor.VariacionPorcentual || 0).toFixed(2)} %) · Peor mes: ${escapeHtml(peor.Periodo)} (${Number(peor.VariacionPorcentual || 0).toFixed(2)} %)</div>` +
-      `<table><thead><tr><th>Periodo</th><th>Pedidos</th><th>Clientes</th><th>Ingresos</th><th>Ticket prom.</th><th>Mes anterior</th><th>Variación %</th><th>Acumulado</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td>${escapeHtml(r.Periodo)}</td><td>${r.Pedidos}</td><td>${r.Clientes}</td><td class="price">${currency(r.Ingresos)}</td><td class="price">${currency(r.TicketPromedio)}</td><td class="price">${r.IngresosMesAnterior === null ? '—' : currency(r.IngresosMesAnterior)}</td><td>${r.VariacionPorcentual === null ? '—' : `${Number(r.VariacionPorcentual).toFixed(2)} %`}</td><td class="price">${currency(r.IngresoAcumulado)}</td></tr>`).join('') +
-      '</tbody></table>';
+      })), { formato: v => currency(v), prefijo: '₡', unidad: 'Ingresos mensuales del periodo' })}</div>` +
+      kpis([['Meses', numero(rows.length)], ['Pedidos', numero(totalPedidos)], ['Ingreso acumulado', currency(totales)], ['Ticket promedio', currency(totalPedidos ? totales / totalPedidos : 0)], ['Mejor mes', `${mejor.Periodo} · ${Number(mejor.VariacionPorcentual || 0).toFixed(1)} %`], ['Peor mes', `${peor.Periodo} · ${Number(peor.VariacionPorcentual || 0).toFixed(1)} %`]]) +
+      `<div class="report-table"><table><thead><tr><th>Periodo</th><th class="num">Pedidos</th><th class="num">Clientes</th><th class="num">Ingresos</th><th class="num">Ticket prom.</th><th class="num">Mes anterior</th><th class="num">Variación</th><th class="num">Acumulado</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Periodo)}</td><td class="num">${numero(r.Pedidos)}</td><td class="num">${numero(r.Clientes)}</td><td class="num price">${currency(r.Ingresos)}</td><td class="num">${currency(r.TicketPromedio)}</td><td class="num">${r.IngresosMesAnterior === null ? '—' : currency(r.IngresosMesAnterior)}</td><td class="num ${Number(r.VariacionPorcentual) < 0 ? 'neg' : Number(r.VariacionPorcentual) > 0 ? 'pos' : ''}">${r.VariacionPorcentual === null ? '—' : `${Number(r.VariacionPorcentual).toFixed(2)} %`}</td><td class="num">${currency(r.IngresoAcumulado)}</td></tr>`).join('') +
+      '</tbody></table></div>';
     return vista;
   }
 
   function bloqueParticipacion(rows) {
-    if (!rows.length) return '<p class="subtle">Sin servicios vendidos en el rango.</p>';
-    const corte = rows.find(r => Number(r.ParticipacionAcumulada) >= 80);
-    return `<h3>Participación por servicio (Pareto)</h3>` +
-      `<div class="report-summary">${corte ? `El ${corte.ParticipacionAcumulada}% del ingreso se explica con ${corte.Posicion} servicio(s); el resto aporta la diferencia.` : 'Todos los servicios participan del ingreso.'}</div>` +
-      `<table><thead><tr><th>#</th><th>Servicio</th><th>Cantidad</th><th>Ingreso</th><th>Pedidos</th><th>% part.</th><th>% acum.</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td>${r.Posicion}</td><td>${escapeHtml(r.Servicio)}</td><td>${Number(r.CantidadVendida).toFixed(2)}</td><td class="price">${currency(r.Ingreso)}</td><td>${r.Pedidos}</td><td>${Number(r.ParticipacionPorcentual).toFixed(2)} %</td><td>${Number(r.ParticipacionAcumulada).toFixed(2)} %</td></tr>`).join('') +
-      '</tbody></table>';
+    if (!rows.length) return '<section class="report-extra-block">' + estadoVacio('Sin servicios vendidos', 'No hay ingresos por servicio en el rango seleccionado.') + '</section>';
+    const ordenadas = [...rows].sort((a, b) => Number(a.Posicion) - Number(b.Posicion));
+    const corte = ordenadas.find(r => Number(r.ParticipacionAcumulada) >= 80);
+    return `<section class="report-extra-block"><div class="report-extra-head"><h3>Participación por servicio (Pareto)</h3>` +
+      `<p class="subtle">${corte ? `El ${Number(corte.ParticipacionAcumulada).toFixed(1)} % del ingreso se explica con ${corte.Posicion} servicio(s).` : 'Todos los servicios participan del ingreso.'}</p></div>` +
+      `<div class="report-chart-panel">${graficoPareto(ordenadas, { formato: v => currency(v), prefijo: '₡' })}</div>` +
+      `<div class="report-table"><table><thead><tr><th class="num">#</th><th>Servicio</th><th class="num">Cantidad</th><th class="num">Ingreso</th><th class="num">Pedidos</th><th class="num">% part.</th><th class="num">% acum.</th></tr></thead><tbody>` +
+      ordenadas.map(r => `<tr><td class="num">${r.Posicion}</td><td class="name-cell">${escapeHtml(r.Servicio)}</td><td class="num">${Number(r.CantidadVendida).toFixed(2)}</td><td class="num price">${currency(r.Ingreso)}</td><td class="num">${numero(r.Pedidos)}</td><td class="num">${Number(r.ParticipacionPorcentual).toFixed(2)} %</td><td class="num">${Number(r.ParticipacionAcumulada).toFixed(2)} %</td></tr>`).join('') +
+      '</tbody></table></div></section>';
   }
 
   function bloqueReincidencia(rows) {
-    if (!rows.length) return '<p class="subtle">Sin clientes en el rango.</p>';
+    if (!rows.length) return '<section class="report-extra-block">' + estadoVacio('Sin clientes', 'No hay clientes con pedidos en el rango seleccionado.') + '</section>';
     const vuelven = rows.filter(r => r.Segmento !== 'Una sola compra').reduce((s, r) => s + Number(r.Clientes), 0);
     const total = rows.reduce((s, r) => s + Number(r.Clientes), 0);
-    return `<h3>Reincidencia de clientes</h3>` +
-      `<div class="report-summary">${vuelven} de ${total} clientes volvieron (${total ? (vuelven * 100 / total).toFixed(2) : '0'} %). Los segmentos Recurrente y VIP se calculan con CASE sobre la cantidad de pedidos.</div>` +
-      `<table><thead><tr><th>Segmento</th><th>Clientes</th><th>% cartera</th><th>Pedidos</th><th>Gasto total</th><th>Ticket prom.</th><th>Gasto prom./cliente</th><th>Días entre pedidos</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td><span class="badge">${escapeHtml(r.Segmento)}</span></td><td>${r.Clientes}</td><td>${Number(r.PorcentajeClientes).toFixed(2)} %</td><td>${r.Pedidos}</td><td class="price">${currency(r.GastoTotal)}</td><td class="price">${currency(r.TicketPromedio)}</td><td class="price">${currency(r.GastoPromedioPorCliente)}</td><td>${Number(r.DiasPromedioEntrePedidos).toFixed(2)}</td></tr>`).join('') +
-      '</tbody></table>';
+    const orden = [...rows].sort((a, b) => Number(b.Clientes) - Number(a.Clientes));
+    return `<section class="report-extra-block"><div class="report-extra-head"><h3>Reincidencia de clientes</h3>` +
+      `<p class="subtle">${numero(vuelven)} de ${numero(total)} clientes volvieron (${total ? (vuelven * 100 / total).toFixed(1) : '0'} %).</p></div>` +
+      `<div class="report-chart-panel">${graficoDona(orden.map(r => ({ etiqueta: r.Segmento, valor: Number(r.Clientes) })), { formato: v => numero(v), unidad: 'clientes' })}</div>` +
+      `<div class="report-table"><table><thead><tr><th>Segmento</th><th class="num">Clientes</th><th class="num">% cartera</th><th class="num">Pedidos</th><th class="num">Gasto total</th><th class="num">Ticket prom.</th><th class="num">Gasto prom./cliente</th><th class="num">Días entre pedidos</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td><span class="badge">${escapeHtml(r.Segmento)}</span></td><td class="num">${numero(r.Clientes)}</td><td class="num">${Number(r.PorcentajeClientes).toFixed(2)} %</td><td class="num">${numero(r.Pedidos)}</td><td class="num price">${currency(r.GastoTotal)}</td><td class="num">${currency(r.TicketPromedio)}</td><td class="num">${currency(r.GastoPromedioPorCliente)}</td><td class="num">${Number(r.DiasPromedioEntrePedidos).toFixed(1)}</td></tr>`).join('') +
+      '</tbody></table></div></section>';
   }
 
   async function cargarCrecimiento(boton) {
     const box = $('#report-output');
-    document.querySelectorAll('#report-filter button').forEach(b => b.classList.toggle('is-active', b === boton));
-    box.innerHTML = '<p class="subtle">Consultando…</p>';
+    marcar(boton);
+    box.innerHTML = cargaReporte;
     try {
       const filtros = getFiltros();
       const params = new URLSearchParams();
@@ -416,14 +559,14 @@ async function showReportes(version) {
       $('#page-error').hidden = true;
       const vista = tablaCrecimiento(mensual.rows);
       const rango = [filtros.desde, filtros.hasta].filter(Boolean).join('_') || new Date().toISOString().slice(0, 10);
-      box.innerHTML = `<div class="report-tools"><span>Análisis de crecimiento · ${vista.filas.length} mes(es)</span><button type="button" class="button light" id="btn-csv">Descargar CSV</button></div>` +
+      box.innerHTML = herramientas('Análisis de crecimiento', vista.filas.length, 'mes(es)') +
         vista.html +
         `<div class="report-extra">${bloqueParticipacion(participacion.rows)}${bloqueReincidencia(reincidencia.rows)}</div>`;
       const btnCsv = $('#btn-csv');
       if (btnCsv) btnCsv.onclick = () => descargarCsv(`${vista.nombre}_${rango}.csv`, vista.columnas, vista.filas);
     } catch (e) {
       if (version === state.routeVersion) displayError(e.message, $('#page-error'));
-      box.innerHTML = '<p class="subtle">Selecciona un reporte arriba para ver los resultados.</p>';
+      box.innerHTML = estadoVacio('No se pudo cargar el análisis', 'Revisá el rango de fechas e intentá de nuevo.');
     }
   }
 
