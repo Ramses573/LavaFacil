@@ -64,7 +64,13 @@ app.Use(async (ctx, next) => {
         ctx.Response.Headers.CacheControl = "no-store";
         await next();
     } catch (AntiforgeryValidationException) { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { error = "La sesión del formulario venció. Recarga la página." }); }
-    catch (SqlException ex) { ctx.Response.StatusCode = ex.Number == 50100 ? 403 : ex.Number == 50104 ? 404 : ex.Number >= 50000 ? 400 : 503; await ctx.Response.WriteAsJsonAsync(new { error = DbErrors.Message(ex) }); }
+    catch (SqlException ex) {
+        // Siempre queda rastro del número real para poder diagnosticar sin exponerlo al cliente.
+        ctx.RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("LavaFacil.Sql").LogWarning(ex, "Error SQL {Numero} en {Ruta}.", ex.Number, ctx.Request.Path);
+        ctx.Response.StatusCode = ex.Number == 50100 ? 403 : ex.Number == 50104 ? 404 : ex.Number >= 50000 ? 400 : 503;
+        await ctx.Response.WriteAsJsonAsync(new { error = DbErrors.Message(ex) });
+    }
     catch (ArgumentException ex) { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { error = ex.Message }); }
     catch (InvalidOperationException ex) { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { error = ex.Message }); }
     catch (Exception) { ctx.Response.StatusCode = 500; await ctx.Response.WriteAsJsonAsync(new { error = "No se pudo completar la operación. Revisa la conexión y vuelve a intentarlo." }); }
@@ -343,6 +349,7 @@ static class DbErrors {
         2812 or 207 or 208 => "Falta actualizar la base. Ejecuta SQL/01_Procedimientos_App.sql y SQL/04_Mejoras_Aplicativo.sql en LavaFacil del servidor principal.",
         2601 or 2627 => "Ya existe un registro con esa cédula o correo electrónico.",
         547 => "Los datos no cumplen las reglas de la base de datos.",
+        -2 or 258 => "La base de datos está ocupada en este momento (por ejemplo, una carga masiva o un reporte pesado). Espera unos segundos y vuelve a intentarlo.",
         >= 50000 => ex.Message,
         _ => "No se pudo consultar SQL Server. Revisa Tailscale, el servidor y el puerto 1433. No se confirmó esta operación; verifica los registros antes de repetirla."
     };
