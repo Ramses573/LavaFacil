@@ -26,7 +26,7 @@ BEGIN
     THROW 51001, 'Ya existe una carga masiva. Ejecuta 11_Reversa_CargaMasiva.sql antes de volver a cargar.', 1;
 END;
 
-DECLARE @Hoy datetime2(0) = '2026-12-07T20:00:00';
+DECLARE @Hoy datetime2(0) = '2026-11-30T20:00:00';
 DECLARE @cmin int, @cmax int, @pmin int, @pmax int, @dmin int, @dmax int;
 DECLARE @gmin int, @gmax int, @rmin int, @rmax int, @imin int, @imax int, @tmin int, @tmax int;
 DECLARE @cmaxPrev int = ISNULL((SELECT MAX(IdCliente) FROM dbo.Clientes), 0);
@@ -220,7 +220,7 @@ BEGIN TRY
         SELECT DATEADD(minute, n.Seed % 60,
                  DATEADD(hour, 8 + (n.Seed % 11),
                    DATEADD(day,
-                     CASE WHEN n.Seed % 100 < 60 THEN -(n.Seed % 90) ELSE -(90 + (n.Seed % 240)) END,
+                     -(n.Seed % 334),
                      CAST(CAST(@Hoy AS date) AS datetime2(0))))) AS FechaPedido
     ) f
     WHERE n.i <= 10000;
@@ -383,7 +383,8 @@ BEGIN TRY
     IF @imax IS NULL BEGIN SET @imin = 0; SET @imax = -1; END
 
     INSERT INTO dbo.Promociones (IdServicio, NombrePromocion, Descripcion, PorcentajeDescuento, FechaInicio, FechaFin, Activa)
-    SELECT v.IdServicio, v.Nombre, v.Descripcion, v.Pct, v.Inicio, v.Fin, v.Activa
+    SELECT v.IdServicio, v.Nombre, v.Descripcion, v.Pct, v.Inicio, v.Fin,
+           CASE WHEN v.Fin < CAST(GETDATE() AS date) THEN CAST(0 AS bit) ELSE v.Activa END
     FROM (VALUES
         (CAST(7 AS int),   N'Cortinas 15%',                N'15% en lavado de cortinas por kilogramo',         CAST(15.00 AS decimal(5,2)), CAST('2026-01-15' AS date), CAST('2026-12-31' AS date), CAST(1 AS bit)),
         (CAST(2002 AS int),N'Edredones 20%',               N'20% en lavado de edredones en temporada lluviosa',CAST(20.00 AS decimal(5,2)), CAST('2026-05-01' AS date), CAST('2026-11-30' AS date), CAST(1 AS bit)),
@@ -393,6 +394,9 @@ BEGIN TRY
         (CAST(NULL AS int),N'Recoleccion gratis',          N'Recoleccion sin costo en Turrialba centro',       CAST(5.00 AS decimal(5,2)),  CAST('2026-06-01' AS date), CAST('2026-12-31' AS date), CAST(1 AS bit))
     ) v (IdServicio, Nombre, Descripcion, Pct, Inicio, Fin, Activa)
     WHERE NOT EXISTS (SELECT 1 FROM dbo.Promociones p WHERE p.NombrePromocion = v.Nombre);
+
+    -- Ninguna promocion vencida debe quedar marcada como activa.
+    UPDATE dbo.Promociones SET Activa = 0 WHERE Activa = 1 AND FechaFin < CAST(GETDATE() AS date);
 
     SELECT @tmin = MIN(IdPromocion), @tmax = MAX(IdPromocion) FROM dbo.Promociones WHERE IdPromocion > @tmaxPrev;
     IF @tmax IS NULL BEGIN SET @tmin = 0; SET @tmax = -1; END
@@ -419,3 +423,4 @@ BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRAN;
     THROW;
 END CATCH;
+
