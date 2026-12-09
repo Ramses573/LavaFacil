@@ -145,17 +145,26 @@ async function crudPage(version, config) {
     $('#crud-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function draw() {
-    $('#crud-body').innerHTML = state2.rows.length
-      ? state2.rows.map((row, index) => `<tr>${config.cells(row).join('')}<td><div class="inline-actions">
+  function filaCrud(row) {
+    const index = state2.rows.indexOf(row);
+    return `<tr>${config.cells(row).join('')}<td><div class="inline-actions">
           <button class="button light small crud-edit" data-idx="${index}">Editar</button>
           ${config.toggle ? `<button class="button light small crud-toggle" data-idx="${index}">${config.toggle.label(row)}</button>` : ''}
           ${config.delete ? `<button class="button danger small crud-delete" data-idx="${index}">Eliminar</button>` : ''}
-          </div></td></tr>`).join('')
-      : emptyRow(config.headers.length + 1, 'No hay registros para esta consulta.');
+          </div></td></tr>`;
+  }
+  function bindCrud() {
     document.querySelectorAll('.crud-edit').forEach(b => b.onclick = () => editor(state2.rows[Number(b.dataset.idx)]));
     document.querySelectorAll('.crud-toggle').forEach(b => b.onclick = () => toggle(state2.rows[Number(b.dataset.idx)]));
     document.querySelectorAll('.crud-delete').forEach(b => b.onclick = () => remove(state2.rows[Number(b.dataset.idx)]));
+  }
+  function draw() {
+    paginarLista('crud-' + config.endpoint, state2.rows, $('#crud-body'), filaCrud, {
+      columnas: config.headers.length + 1,
+      etiqueta: config.title || config.singular,
+      vacio: emptyRow(config.headers.length + 1, 'No hay registros para esta consulta.'),
+      alRenderizar: bindCrud
+    });
   }
 
   async function toggle(row) {
@@ -201,7 +210,7 @@ async function crudPage(version, config) {
   }
 
   const filterForm = $('#crud-filter');
-  filterForm.onsubmit = e => { e.preventDefault(); refresh(); };
+  filterForm.onsubmit = e => { e.preventDefault(); paginacionEstado.delete('crud-' + config.endpoint); refresh(); };
   const createButton = $('#crud-create');
   if (createButton) createButton.onclick = () => editor(null);
   await refresh();

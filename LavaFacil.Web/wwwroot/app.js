@@ -1,10 +1,93 @@
 'use strict';
 const $ = (selector, root = document) => root.querySelector(selector);
 const app = $('#app');
+const footerYear = $('#footer-year');
+if (footerYear) footerYear.textContent = new Date().getFullYear();
 const state = { token: '', user: null, configured: false, needsAccount: false, connection: null, offline: false, clients: [], profile: null, change: '', historyClient: null, focusPassword: false, routeVersion: 0, mail: null, mailReady: false, correoConfigurado: false, mantenimientosReady: false, landing: false, activacionPendiente: false, correoVerificado: true };
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
 const currency = value => new Intl.NumberFormat('es-CR', { style:'currency', currency:'CRC', maximumFractionDigits:0 }).format(value);
 const isStaff = () => ['Empleado', 'Administrador'].includes(state.user?.role);
+const fmtCantidad = value => new Intl.NumberFormat('es-CR').format(value);
+const PAGINACION_TAMANO = 10;
+const paginacionEstado = new Map();
+const paginacionListas = new Map();
+function paginasVisibles(actual, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const set = new Set([1, total, actual - 2, actual - 1, actual, actual + 1, actual + 2].filter(n => n >= 1 && n <= total));
+  const numeros = [...set].sort((a, b) => a - b);
+  const salida = [];
+  let previo = 0;
+  for (const n of numeros) {
+    if (previo && n - previo > 1) salida.push('…');
+    salida.push(n);
+    previo = n;
+  }
+  return salida;
+}
+function paginarLista(clave, filas, tbody, dibujarFila, opciones = {}) {
+  if (!tbody) return;
+  const tamano = opciones.tamano || PAGINACION_TAMANO;
+  const total = filas.length;
+  const paginas = Math.max(1, Math.ceil(total / tamano));
+  let pagina = opciones.reiniciar ? 1 : (paginacionEstado.get(clave) || 1);
+  pagina = Math.min(Math.max(1, pagina), paginas);
+  paginacionEstado.set(clave, pagina);
+  paginacionListas.set(clave, { filas, tbody, dibujarFila, opciones: { ...opciones, tamano } });
+  const inicio = (pagina - 1) * tamano;
+  const visibles = filas.slice(inicio, inicio + tamano);
+  const vacio = opciones.vacio || `<tr><td colspan="${opciones.columnas || 6}" class="table-empty">No hay registros para mostrar.</td></tr>`;
+  tbody.innerHTML = visibles.length ? visibles.map(dibujarFila).join('') : vacio;
+  if (typeof opciones.alRenderizar === 'function') opciones.alRenderizar();
+
+  const seccion = tbody.closest('section') || tbody.closest('.table-card');
+  if (!seccion) return;
+  let nav = seccion.nextElementSibling;
+  if (!nav || !nav.classList.contains('pagination') || nav.dataset.paginador !== clave) {
+    nav = document.createElement('nav');
+    nav.className = 'pagination';
+    nav.dataset.paginador = clave;
+    seccion.insertAdjacentElement('afterend', nav);
+  }
+  if (total <= tamano) { nav.remove(); return; }
+
+  const fin = Math.min(inicio + tamano, total);
+  nav.setAttribute('aria-label', `Paginación de ${opciones.etiqueta || clave}`);
+  nav.innerHTML = `<span class="pagination-info">Mostrando ${fmtCantidad(inicio + 1)}–${fmtCantidad(fin)} de ${fmtCantidad(total)}</span>` +
+    `<div class="pagination-pages">` +
+    `<button type="button" class="pagination-flecha" data-pagina="anterior" ${pagina === 1 ? 'disabled' : ''} aria-label="Página anterior">‹</button>` +
+    paginasVisibles(pagina, paginas).map(n => n === '…'
+      ? '<span class="pagination-ellipsis" aria-hidden="true">…</span>'
+      : `<button type="button" data-pagina="${n}" class="${n === pagina ? 'is-active' : ''}" ${n === pagina ? 'aria-current="page"' : ''}>${n}</button>`).join('') +
+    `<button type="button" class="pagination-flecha" data-pagina="siguiente" ${pagina === paginas ? 'disabled' : ''} aria-label="Página siguiente">›</button>` +
+    `</div>` +
+    `<label class="pagination-size">Por página <select data-tamano>${[10, 20, 50].map(n => `<option value="${n}" ${n === tamano ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+}
+document.addEventListener('click', evento => {
+  const boton = evento.target.closest('.pagination [data-pagina]');
+  if (!boton || boton.disabled) return;
+  const clave = boton.closest('[data-paginador]')?.dataset.paginador;
+  const lista = paginacionListas.get(clave);
+  if (!lista) return;
+  const total = Math.max(1, Math.ceil(lista.filas.length / (lista.opciones.tamano || PAGINACION_TAMANO)));
+  let pagina = paginacionEstado.get(clave) || 1;
+  const valor = boton.dataset.pagina;
+  if (valor === 'anterior') pagina -= 1;
+  else if (valor === 'siguiente') pagina += 1;
+  else pagina = Number(valor);
+  pagina = Math.min(Math.max(1, pagina), total);
+  paginacionEstado.set(clave, pagina);
+  paginarLista(clave, lista.filas, lista.tbody, lista.dibujarFila, lista.opciones);
+});
+document.addEventListener('change', evento => {
+  const selector = evento.target.closest('.pagination [data-tamano]');
+  if (!selector) return;
+  const clave = selector.closest('[data-paginador]')?.dataset.paginador;
+  const lista = paginacionListas.get(clave);
+  if (!lista) return;
+  lista.opciones.tamano = Number(selector.value) || PAGINACION_TAMANO;
+  paginacionEstado.set(clave, 1);
+  paginarLista(clave, lista.filas, lista.tbody, lista.dibujarFila, lista.opciones);
+});
 function notify(message) { $('#toast').textContent = message; $('#toast').hidden = false; clearTimeout(notify.timer); notify.timer = setTimeout(() => $('#toast').hidden = true, 5500); }
 async function request(path, body) {
   const response = await fetch('/api/' + path, { method: body === undefined ? 'GET' : 'POST', credentials:'same-origin', headers: body === undefined ? {} : { 'Content-Type':'application/json', 'X-CSRF-TOKEN':state.token }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -41,6 +124,8 @@ function displayError(message, container = $('#page-error')) { if (container) { 
 function failConnection(error) { state.offline = true; updateStatus(); displayError(error.message); }
 function setHeader() {
   $('#header').hidden = !state.user || state.landing;
+  const pie = $('#site-footer');
+  if (pie) pie.hidden = !state.user || state.landing;
   if (!state.user) return;
   $('#account-name').textContent = state.profile ? state.profile.Nombre : state.user.name;
   $('#account-role').textContent = state.user.role;
@@ -159,10 +244,10 @@ async function showClients(version) {
     try{const result=await request(`clients/${row.IdCliente}/delete`,{});recordConnection(result);notify('Cliente eliminado correctamente');await refresh();}
     catch(error){displayError(error.message);}
   }
-  function draw() {
-    const term = $('#client-search').value.trim().toLocaleLowerCase('es');
-    const rows = state.clients.filter(row => `${row.Nombre} ${row.Apellidos} ${row.Cedula} ${row.Email}`.toLocaleLowerCase('es').includes(term));
-    $('#clients-body').innerHTML = rows.length ? rows.map(row => `<tr><td class="name-cell">${escapeHtml(row.Nombre)} ${escapeHtml(row.Apellidos)}<p class="subtle">${escapeHtml(row.Direccion||'Sin dirección')}</p></td><td>${escapeHtml(row.Cedula)}</td><td>${escapeHtml(row.Telefono)}</td><td>${escapeHtml(row.Email)}</td><td><span class="badge ${row.Activo ? '' : 'inactive'}">${row.Activo ? 'Activo' : 'Inactivo'}</span></td><td><div class="inline-actions"><button class="button light small history-client" data-id="${row.IdCliente}">Historial</button><button class="button light small edit-client" data-id="${row.IdCliente}">Editar</button><button class="button light small status-client" data-id="${row.IdCliente}">${row.Activo?'Desactivar':'Activar'}</button><button class="button danger small delete-client" data-id="${row.IdCliente}">Eliminar</button></div></td></tr>`).join('') : '<tr><td colspan="6" class="table-empty">No hay clientes que mostrar.</td></tr>';
+  function filaCliente(row) {
+    return `<tr><td class="name-cell">${escapeHtml(row.Nombre)} ${escapeHtml(row.Apellidos)}<p class="subtle">${escapeHtml(row.Direccion||'Sin dirección')}</p></td><td>${escapeHtml(row.Cedula)}</td><td>${escapeHtml(row.Telefono)}</td><td>${escapeHtml(row.Email)}</td><td><span class="badge ${row.Activo ? '' : 'inactive'}">${row.Activo ? 'Activo' : 'Inactivo'}</span></td><td><div class="inline-actions"><button class="button light small history-client" data-id="${row.IdCliente}">Historial</button><button class="button light small edit-client" data-id="${row.IdCliente}">Editar</button><button class="button light small status-client" data-id="${row.IdCliente}">${row.Activo?'Desactivar':'Activar'}</button><button class="button danger small delete-client" data-id="${row.IdCliente}">Eliminar</button></div></td></tr>`;
+  }
+  function bindAccionesClientes() {
     document.querySelectorAll('.history-client').forEach(button=>button.onclick=()=>{
       const row=state.clients.find(r=>r.IdCliente===Number(button.dataset.id));
       if(!row)return;
@@ -173,13 +258,24 @@ async function showClients(version) {
     document.querySelectorAll('.status-client').forEach(button=>button.onclick=()=>changeStatus(state.clients.find(row=>row.IdCliente===Number(button.dataset.id))).catch(error=>displayError(error.message)));
     document.querySelectorAll('.delete-client').forEach(button=>button.onclick=()=>remove(state.clients.find(row=>row.IdCliente===Number(button.dataset.id))));
   }
+  function draw(reiniciar = false) {
+    const term = $('#client-search').value.trim().toLocaleLowerCase('es');
+    const rows = state.clients.filter(row => `${row.Nombre} ${row.Apellidos} ${row.Cedula} ${row.Email}`.toLocaleLowerCase('es').includes(term));
+    paginarLista('clientes', rows, $('#clients-body'), filaCliente, {
+      columnas: 6,
+      reiniciar,
+      etiqueta: 'clientes',
+      vacio: '<tr><td colspan="6" class="table-empty">No hay clientes que mostrar.</td></tr>',
+      alRenderizar: bindAccionesClientes
+    });
+  }
   async function refresh() {
     const button = $('#refresh-clients'); button.disabled = true;
     try { const result = await request('clients'); if (version !== state.routeVersion) return; state.clients = result.rows; recordConnection(result); $('#page-error').hidden = true; draw(); }
     catch (error) { if (version === state.routeVersion) { failConnection(error); $('#clients-body').innerHTML = '<tr><td colspan="6" class="table-empty">No se pudo consultar. Vuelve a intentar con Actualizar.</td></tr>'; } }
     finally { if (version === state.routeVersion) button.disabled = false; }
   }
-  $('#client-search').addEventListener('input', draw); $('#refresh-clients').addEventListener('click', refresh); await refresh();
+  $('#client-search').addEventListener('input', () => draw(true)); $('#refresh-clients').addEventListener('click', refresh); await refresh();
 }
 async function showProfile(version) {
   page('Mi perfil', 'Tu información, vinculada a tu cuenta real', '', '<section class="card form-card" id="profile-content">Consultando tu perfil…</section>');
