@@ -3,6 +3,7 @@ const isAdmin = () => state.user?.role === 'Administrador';
 const orderStates = ['Pendiente','Recibido','En proceso','Listo','Entregado','Cancelado'];
 const avatarSymbols = {Burbuja:'◉',Gota:'💧',Camisa:'👕',Flor:'🌸'};
 const dateText = value => value ? new Date(value).toLocaleString('es-CR') : '—';
+const numero = value => new Intl.NumberFormat('es-CR').format(value);
 const opts = (items, current='', first='') => (first ? `<option value="">${escapeHtml(first)}</option>` : '') + items.map(x=>`<option value="${escapeHtml(x)}" ${x===current?'selected':''}>${escapeHtml(x)}</option>`).join('');
 function applyPreferences(p) {
   document.documentElement.dataset.theme = ['Oceano','Bosque','Violeta'].includes(p.Tema) ? p.Tema : 'Oceano';
@@ -201,7 +202,7 @@ function graficoBarras(filas, { formato = v => String(v) } = {}) {
   return `<svg class="chart-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico de barras con ${filas.length} elementos">${filasSvg}</svg>`;
 }
 
-function graficoDona(filas, { formato = v => String(v), unidad = '' } = {}) {
+function graficoDona(filas, { formato = v => numero(v), unidad = '' } = {}) {
   const total = filas.reduce((s, f) => s + (Number(f.valor) || 0), 0);
   if (!total) return '';
   const radio = 62, centro = 90, circunferencia = 2 * Math.PI * radio;
@@ -214,7 +215,7 @@ function graficoDona(filas, { formato = v => String(v), unidad = '' } = {}) {
     return arco;
   }).join('');
   const leyenda = filas.map((f, i) => `<li><span class="chart-swatch" style="background:${paletaReportes[i % paletaReportes.length]}"></span><span>${escapeHtml(f.etiqueta)}</span><strong>${escapeHtml(formato(f.valor))}</strong></li>`).join('');
-  return `<div class="chart-donut"><svg class="chart-donut-svg" viewBox="0 0 180 180" role="img" aria-label="Distribución por estado">${arcos}<text x="90" y="86" text-anchor="middle" class="chart-total">${escapeHtml(String(total))}</text><text x="90" y="108" text-anchor="middle" class="chart-subtotal">${escapeHtml(unidad)}</text></svg><ul class="chart-legend">${leyenda}</ul></div>`;
+  return `<div class="chart-donut"><svg class="chart-donut-svg" viewBox="0 0 180 180" role="img" aria-label="Distribución por estado">${arcos}<text x="90" y="86" text-anchor="middle" class="chart-total">${escapeHtml(numero(total))}</text><text x="90" y="108" text-anchor="middle" class="chart-subtotal">${escapeHtml(unidad)}</text></svg><ul class="chart-legend">${leyenda}</ul></div>`;
 }
 
 function valorCsv(valor) {
@@ -327,7 +328,7 @@ async function showReportes(version) {
     const totalPedidos = rows.reduce((s, r) => s + Number(r.CantidadPedidos), 0);
     const totalValor = rows.reduce((s, r) => s + Number(r.ValorTotalPedidos), 0);
     const orden = [...rows].sort((a, b) => Number(b.CantidadPedidos) - Number(a.CantidadPedidos));
-    vista.html = `<div class="report-chart">${graficoDona(orden.map(r => ({ etiqueta: r.Estado, valor: Number(r.CantidadPedidos) })), { formato: v => String(v), unidad: 'pedidos' })}</div>` +
+    vista.html = `<div class="report-chart">${graficoDona(orden.map(r => ({ etiqueta: r.Estado, valor: Number(r.CantidadPedidos) })), { formato: v => numero(v), unidad: 'pedidos' })}</div>` +
       `<div class="report-summary">Estados: ${rows.length} · Pedidos totales: ${totalPedidos} · Valor total: ${currency(totalValor)}</div>` +
       `<table><thead><tr><th>Estado</th><th>Pedidos</th><th>Valor Total</th><th>Promedio</th><th>Primer Pedido</th><th>Último Pedido</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td>${r.CantidadPedidos}</td><td class="price">${currency(r.ValorTotalPedidos)}</td><td class="price">${currency(r.PromedioValorPedido)}</td><td>${dateText(r.PrimerPedidoEnRango)}</td><td>${dateText(r.UltimoPedidoEnRango)}</td></tr>`).join('') +
