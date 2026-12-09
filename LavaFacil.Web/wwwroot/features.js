@@ -102,15 +102,26 @@ async function showOrders(version) {
       }
     }catch(e){if(version===state.routeVersion)displayError(e.message);}
   }
+  function filaPedido(r) {
+    return `<tr><td>#${r.IdPedido}</td><td>${escapeHtml(r.Cliente)}</td><td>${escapeHtml(dateText(r.FechaPedido))}</td><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td class="price">${currency(r.Total)}</td><td><button class="button light small view-order" data-id="${r.IdPedido}">Ver servicios</button></td></tr>`;
+  }
+  function bindPedidos() {
+    document.querySelectorAll('.view-order').forEach(b=>b.onclick=()=>detail(Number(b.dataset.id)));
+  }
   async function refresh(){
     const f=$('#order-filter'),button=$('[type=submit]',f);button.disabled=true;
     try{
       const values=Object.fromEntries(new FormData(f));if(values.from&&values.to&&values.from>values.to)throw new Error('La fecha inicial no puede ser posterior a la final.');
       const query=new URLSearchParams(Object.entries(values).filter(([,v])=>v!==''));const result=await request('orders?'+query);
       if(version!==state.routeVersion)return;recordConnection(result);$('#page-error').hidden=true;
-      $('#order-summary').textContent=`${result.rows.length} pedidos · Total de los resultados: ${currency(result.rows.reduce((sum,r)=>sum+Number(r.Total),0))}. Se muestran hasta 500 pedidos; usa los filtros para acotar.`;
-      $('#orders-body').innerHTML=result.rows.length?result.rows.map(r=>`<tr><td>#${r.IdPedido}</td><td>${escapeHtml(r.Cliente)}</td><td>${escapeHtml(dateText(r.FechaPedido))}</td><td><span class="badge ${escapeHtml(r.Estado)}">${escapeHtml(r.Estado)}</span></td><td class="price">${currency(r.Total)}</td><td><button class="button light small view-order" data-id="${r.IdPedido}">Ver servicios</button></td></tr>`).join(''):'<tr><td colspan="6" class="table-empty">No hay pedidos que coincidan con los filtros.</td></tr>';
-      document.querySelectorAll('.view-order').forEach(b=>b.onclick=()=>detail(Number(b.dataset.id)));
+      $('#order-summary').textContent=`${result.rows.length} pedidos · Total de los resultados: ${currency(result.rows.reduce((sum,r)=>sum+Number(r.Total),0))}.`;
+      paginarLista('pedidos', result.rows, $('#orders-body'), filaPedido, {
+        columnas: 6,
+        reiniciar: true,
+        etiqueta: 'pedidos',
+        vacio: '<tr><td colspan="6" class="table-empty">No hay pedidos que coincidan con los filtros.</td></tr>',
+        alRenderizar: bindPedidos
+      });
     }catch(e){if(version===state.routeVersion)displayError(e.message);}finally{button.disabled=false;}
   }
   $('#order-filter').onsubmit=e=>{e.preventDefault();refresh();};$('#order-filter').onreset=()=>{queueMicrotask(refresh);};await refresh();
