@@ -301,15 +301,14 @@ function graficoBarras(filas, { formato = v => String(v) } = {}) {
     const marca = Number(f.marca);
     const marcaX = (barraX + (Math.min(marca, maximo) / maximo) * barraAncho).toFixed(1);
     const marcaSvg = Number.isFinite(marca) && marca > 0
-      ? `<line x1="${marcaX}" y1="${base - 22}" x2="${marcaX}" y2="${base}" stroke="${paletaReportes[4]}" stroke-width="2" stroke-dasharray="3 3"></line>` : '';
-    const color = f.alerta ? paletaReportes[4] : paletaReportes[0];
+      ? `<line x1="${marcaX}" y1="${base - 22}" x2="${marcaX}" y2="${base}" class="chart-marker"></line>` : '';
     const detalle = f.detalle ? ` · ${f.detalle}` : '';
     return `<g><title>${escapeHtml(f.etiqueta)}: ${escapeHtml(formato(valor) + detalle)}</title>` +
       `<text x="${etiquetaAncho}" y="${base - 6}" text-anchor="end" class="chart-label">${escapeHtml(cortarTexto(f.corto ?? f.etiqueta, 26))}</text>` +
       `<rect x="${barraX}" y="${base - 20}" width="${barraAncho}" height="20" rx="5" class="chart-track"></rect>` +
-      `<rect x="${barraX}" y="${base - 20}" width="${largo.toFixed(1)}" height="20" rx="5" fill="${color}"></rect>` +
+      `<rect x="${barraX}" y="${base - 20}" width="${largo.toFixed(1)}" height="20" rx="5" class="chart-bar${f.alerta ? ' is-alert' : ''}"></rect>` +
       marcaSvg +
-      `<text x="${(barraX + largo + 8).toFixed(1)}" y="${base - 6}" class="chart-value">${escapeHtml(formato(valor))}</text></g>`;
+      `<text x="${(barraX + largo + 8).toFixed(1)}" y="${base - 6}" class="chart-value">${escapeHtml(f.valorTexto ?? formato(valor))}</text></g>`;
   }).join('');
   return `<svg class="chart-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Gráfico de barras con ${filas.length} elementos">${filasSvg}</svg>`;
 }
@@ -488,9 +487,22 @@ async function showReportes(version) {
     const vista = { titulo: 'Inventario y stock', nombre: 'LavaFacil_inventario_stock', filas: rows, columnas, html: '' };
     if (!rows.length) { vista.html = estadoVacio('Sin insumos registrados', 'Cargá insumos desde Administración para ver este informe.'); return vista; }
     const alertas = rows.filter(r => r.EstadoStock.includes('ALERTA'));
-    const orden = [...rows].sort((a, b) => Number(b.EstadoStock.includes('ALERTA')) - Number(a.EstadoStock.includes('ALERTA')) || Number(b.StockActual) - Number(a.StockActual)).slice(0, 12);
+    const orden = [...rows].sort((a, b) => Number(a.StockActual) - Number(b.StockActual)).slice(0, 12);
     vista.html =
-      `<div class="report-chart-panel">${graficoBarras(orden.map(r => ({ etiqueta: r.Insumo, valor: Number(r.StockActual), marca: Number(r.StockMinimo), alerta: r.EstadoStock.includes('ALERTA'), detalle: `${Number(r.StockActual).toFixed(2)} ${r.UnidadMedida} · mínimo ${Number(r.StockMinimo).toFixed(2)}` })), { formato: v => Number(v).toFixed(2) })}</div>` +
+      `<div class="report-chart-panel">${graficoBarras(orden.map(r => {
+        const actual = Number(r.StockActual) || 0;
+        const minimo = Number(r.StockMinimo) || 0;
+        return {
+          etiqueta: r.Insumo,
+          valor: actual,
+          marca: minimo,
+          alerta: r.EstadoStock.includes('ALERTA'),
+          valorTexto: `${actual.toFixed(2)} / mín ${minimo.toFixed(2)}`,
+          detalle: `${r.UnidadMedida} · ${r.EstadoStock}`
+        };
+      }), { formato: v => Number(v).toFixed(2) })}` +
+      `<div class="chart-keys"><span><i class="key key-bar"></i>Stock actual</span><span><i class="key key-min"></i>Stock mínimo</span><span><i class="key key-alert"></i>Alerta por umbral</span></div>` +
+      `<p class="chart-caption">Los 12 insumos con menor existencia. La línea punteada marca el stock mínimo configurado.</p></div>` +
       kpis([['Insumos', numero(rows.length)], ['En alerta', numero(alertas.length)], ['Óptimos', numero(rows.length - alertas.length)]]) +
       `<div class="report-table"><table><thead><tr><th>Insumo</th><th class="num">Stock actual</th><th>Unidad</th><th class="num">Stock mínimo</th><th>Actualizado</th><th>Estado</th></tr></thead><tbody>` +
       rows.map(r => `<tr><td class="name-cell">${escapeHtml(r.Insumo)}</td><td class="num">${Number(r.StockActual).toFixed(2)}</td><td>${escapeHtml(r.UnidadMedida)}</td><td class="num">${Number(r.StockMinimo).toFixed(2)}</td><td class="num">${dateText(r.FechaActualizacion)}</td><td><span class="badge ${r.EstadoStock.includes('ALERTA') ? 'danger' : ''}">${escapeHtml(r.EstadoStock)}</span></td></tr>`).join('') +

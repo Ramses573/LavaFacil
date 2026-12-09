@@ -272,7 +272,7 @@ async function showUsers(version) {
     action: '<button class="button primary" id="crud-create">+ Agregar usuario</button>',
     endpoint: 'users',
     headers: ['Usuario', 'Rol', 'Vínculo', 'Correo verificado', 'Activación', 'Estado', 'Acciones'],
-    hint: 'La contraseña se guarda como hash PBKDF2; nunca se almacena ni se muestra en texto plano. Si un cliente no recibe el código, puedes activarlo manualmente con el botón Activar.',
+    hint: 'La contraseña se guarda como hash PBKDF2; nunca se almacena ni se muestra en texto plano. Las cuentas no se eliminan: se desactivan para conservar el historial. Si un cliente no recibe el código, puedes activarlo manualmente con el botón Activar.',
     blank: () => ({ Activo: true, TipoUsuario: 'Cliente' }),
     searchLabel: 'Usuario, rol o nombre',
     extraFilters: '<label class="check-label"><input type="checkbox" name="inactive" checked> Incluir inactivos</label>',
@@ -309,7 +309,6 @@ async function showUsers(version) {
       path: r => `users/${r.IdUsuario}/status`,
       body: r => ({ active: r.ActivacionPendiente ? true : !r.Activo })
     },
-    delete: { confirm: r => `¿Eliminar la cuenta ${r.NombreUsuario}? También se borran sus preferencias y tokens.`, path: r => `users/${r.IdUsuario}/delete` },
     afterRender: r => {
       // El formulario ya existe: se ajusta qué vínculo aplica según el rol seleccionado.
       const role = $('#role-select'), client = $('#client-select'), employee = $('#employee-select');
