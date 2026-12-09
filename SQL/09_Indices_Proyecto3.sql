@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 -- LavaFacil - Proyecto 3: Índices de apoyo para reportes y consultas frecuentes
 -- Idempotente: se puede ejecutar varias veces sin error.
 --

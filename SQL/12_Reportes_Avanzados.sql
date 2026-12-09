@@ -1,4 +1,4 @@
--- ============================================================================
+﻿-- ============================================================================
 -- LavaFacil - Proyecto 3
 -- Reportes analíticos del "Análisis de crecimiento".
 -- Estos tres SP se suman a los cuatro de 08_Reportes_Proyecto3.sql y usan
