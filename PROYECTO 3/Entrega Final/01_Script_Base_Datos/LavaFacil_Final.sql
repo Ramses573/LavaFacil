@@ -15,6 +15,9 @@
 --    Cambiala desde el aplicativo (Perfil > Cambiar clave) tras la primera entrada.
 -- ============================================================================
 :ON ERROR EXIT
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 USE [master]
 GO
 IF DB_ID(N'LavaFacil') IS NULL EXEC(N'CREATE DATABASE [LavaFacil]');

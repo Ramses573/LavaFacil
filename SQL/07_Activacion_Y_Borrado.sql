@@ -6,6 +6,10 @@
 --      de detalle (pedidos Pendientes), con recálculo del total.
 -- Ejecutar en LavaFacil con un login que pueda ALTER/EXECUTE (ramses_proyecto).
 -- ============================================================================
+-- Requerido por el índice filtrado UX_TokensCorreo_Activo: los SP deben crearse
+-- con QUOTED_IDENTIFIER ON incluso si se ejecuta con sqlcmd sin -I.
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 GO
