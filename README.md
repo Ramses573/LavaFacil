@@ -20,11 +20,17 @@ Cuando los pedidos, las recolecciones y los pagos se registran por separado, cue
 
 [Script de estructura y carga](Proyecto2/01-Script/00_LavaFacil_Proyecto2_ENTREGA_FINAL.sql) · [Guía de carga masiva](Proyecto2/04-Documentacion/GUIA_CARGA_MASIVA.md)
 
-## Database Mirroring
+## Alta disponibilidad con SQL Server Database Mirroring
 
-En la etapa de alta disponibilidad, LavaFácil trabajó con una base **principal** y una **espejo**. La aplicación podía configurar ambos destinos mediante `Data Source` y `Failover Partner`. El panel de administración consultaba cada instancia por separado y comprobaba cuál atendía la conexión a la base del aplicativo. Mostraba disponibilidad observada, rol confirmado y estado de sincronización.
+La configuración del laboratorio contemplaba dos instancias de SQL Server. La **principal** atendía las operaciones de LavaFácil y enviaba los cambios del registro de transacciones a la **espejo**. La cadena de conexión de la aplicación identificaba ambas instancias mediante `Data Source` y `Failover Partner`, para que el cliente pudiera conectarse al nuevo principal si SQL Server cambiaba los roles.
 
-El monitor hacía consultas de solo lectura. La documentación registra pruebas con escenarios simulados y una base local de QA. La conmutación real entre los equipos del laboratorio quedó pendiente. Para la entrega de carga masiva y GraphQL, el equipo trabajó con una sola instancia de SQL Server para esa etapa.
+El panel **Estado de servidores** separaba el diagnóstico de cada instancia de la comprobación de la base que usaba LavaFácil:
+
+1. Abría una conexión directa a `master` en cada instancia, sin redirección al compañero. Consultaba el rol y el estado de sincronización desde los metadatos de SQL Server.
+2. Abría una tercera conexión con la configuración de la aplicación para identificar qué instancia atendía la base `LavaFacil`. El panel avisaba si detectaba un cambio.
+3. Si una instancia dejaba de responder, mostraba el último rol confirmado con su fecha, o «Desconocido» si faltaban datos. Una falta de respuesta podía deberse a la red, a SQL Server o a la autenticación.
+
+El monitor usaba consultas de solo lectura. **SQL Server gestionaba el mirroring y la conmutación**. Probamos diez escenarios simulados, entre ellos roles intercambiados, réplica suspendida y pérdida de conectividad. En una base local de QA, verificamos que solo el administrador recibiera la topología y que SQL Express sin mirroring mostrara un rol desconocido. La prueba de conmutación real entre los equipos del laboratorio quedó pendiente. La entrega posterior de carga masiva y GraphQL usó una sola instancia.
 
 [Diseño y pruebas del monitor](Documentos/Monitor_Servidores.md) · [Configuración del Proyecto 2](Proyecto2/README.md)
 
