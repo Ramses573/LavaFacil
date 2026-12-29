@@ -30,7 +30,7 @@ El panel **Estado de servidores** separaba el diagnóstico de cada instancia de 
 2. Abría una tercera conexión con la configuración de la aplicación para identificar qué instancia atendía la base `LavaFacil`. El panel avisaba si detectaba un cambio.
 3. Si una instancia dejaba de responder, mostraba el último rol confirmado con su fecha, o «Desconocido» si faltaban datos. Una falta de respuesta podía deberse a la red, a SQL Server o a la autenticación.
 
-El monitor usaba consultas de solo lectura. **SQL Server gestionaba el mirroring y la conmutación**. Probamos diez escenarios simulados, entre ellos roles intercambiados, réplica suspendida y pérdida de conectividad. En una base local de QA, verificamos que solo el administrador recibiera la topología y que SQL Express sin mirroring mostrara un rol desconocido. La prueba de conmutación real entre los equipos del laboratorio quedó pendiente. La entrega posterior de carga masiva y GraphQL usó una sola instancia.
+El monitor usaba consultas de solo lectura. **SQL Server gestionaba el mirroring y la conmutación**. Probamos diez escenarios simulados, entre ellos roles intercambiados, réplica suspendida y pérdida de conectividad. En una base local de QA, verificamos que solo el administrador recibiera la topología y que SQL Express sin mirroring mostrara un rol desconocido. También realizamos una prueba de conmutación real entre los equipos del laboratorio. La entrega posterior de carga masiva y GraphQL usó una sola instancia.
 
 [Diseño y pruebas del monitor](Documentos/Monitor_Servidores.md) · [Configuración del Proyecto 2](Proyecto2/README.md)
 
